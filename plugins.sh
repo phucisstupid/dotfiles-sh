@@ -31,7 +31,7 @@ tmux_plugin tmux-plugins/tmux-continuum tmux-continuum
 # Move just those links aside when migrating, leaving local checkouts alone.
 plugins=$config/yazi/plugins
 backup_dir=
-for name in mount chmod toggle-pane smart-enter lazygit; do
+for name in git mount chmod toggle-pane smart-enter lazygit; do
 	path=$plugins/$name.yazi
 	if [ -L "$path" ]; then
 		if [ "${1:-}" != --backup ]; then
@@ -46,7 +46,7 @@ for name in mount chmod toggle-pane smart-enter lazygit; do
 	fi
 done
 
-for name in mount chmod toggle-pane smart-enter; do
+for name in git mount chmod toggle-pane smart-enter; do
 	if [ ! -d "$plugins/$name.yazi" ]; then
 		ya pkg add "yazi-rs/plugins:$name"
 	fi
