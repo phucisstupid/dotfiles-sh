@@ -6,7 +6,6 @@ Keep the root README focused on installation and removal. Put maintenance and mi
 
 - Put shared app settings in `config/` and command-line helpers in `bin/`. Keep platform differences in the matching trees under `macos/` and `linux/`.
 - `lib/links.sh` maps individual files into `${XDG_CONFIG_HOME:-$HOME/.config}` and `~/.local/bin`. It also links the Bitwarden, Refined GitHub, SponsorBlock and Vimium manifests from `helium/` into Helium's external extensions directory.
-- Keep the [Catppuccin license](LICENSE.catppuccin) with the theme files.
 
 ## Installation and migration
 

@@ -18,8 +18,8 @@ On macOS, review the [Brewfile](macos/Brewfile) and run `brew bundle --file=maco
 # Back up conflicting files and link the configs for your OS.
 ./install.sh --backup
 
-# Save old Yazi plugin links separately, install missing tmux and Yazi
-# plugins, and rebuild bat's syntax cache.
+# Back up old Yazi plugin links separately, install missing plugins,
+# and rebuild bat's syntax cache.
 ./plugins.sh --backup
 ```
 
