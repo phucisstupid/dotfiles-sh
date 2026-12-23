@@ -4,29 +4,71 @@ My Zsh, Ghostty, tmux and LazyVim setup for macOS (AeroSpace) and Linux (Hyprlan
 
 ## Install
 
+Run one block at a time as your normal user. Stop if a command fails.
+
+### 1. Clone the repo
+
+Install Git first. On a new Mac, run `xcode-select --install` and finish the installer.
+
 ```sh
-git clone https://github.com/phucisstupid/dotfiles-sh.git
-cd dotfiles-sh
+git clone https://github.com/phucisstupid/dotfiles-sh.git "$HOME/dotfiles-sh"
 ```
 
-On macOS, review the [Brewfile](macos/Brewfile) and run `brew bundle --file=macos/Brewfile`. On Linux, see the [setup guide](linux/README.md).
+Keep this folder in place. Your configs will link to it.
+
+### 2. Install tools
+
+**macOS** — Install [Homebrew](https://brew.sh/) and review the [Brewfile](macos/Brewfile). This installs desktop apps and fonts as well as terminal tools.
 
 ```sh
-# Preview which files would be backed up and linked. Nothing changes.
-./install.sh --dry-run --backup
-
-# Back up conflicting files and link the configs for your OS.
-./install.sh --backup
-
-# Back up old Yazi plugin links separately, install missing plugins,
-# and rebuild bat's syntax cache.
-./plugins.sh --backup
+brew bundle --file="$HOME/dotfiles-sh/macos/Brewfile"
 ```
 
-The installer links configs to this folder, so keep it in place. Save any backup path it prints.
+**Linux** — Install the [Linux packages](linux/README.md) for your distribution. Check that Zsh, Yazi’s package manager and bat are available.
 
-Open a new Zsh session and check the [Git identity](config/git/config) before committing.
+```sh
+zsh --version && ya --version && bat --version
+```
+
+### 3. Preview the changes
+
+See which files would be backed up and linked. This step changes nothing.
+
+```sh
+cd "$HOME/dotfiles-sh" && ./install.sh --dry-run --backup
+```
+
+### 4. Install the configs and plugins
+
+`./install.sh --backup` moves conflicting files aside and links the configs for your OS. **Save the backup path** if one is printed.
+
+`./plugins.sh --backup` saves old Yazi plugin links separately, installs missing Zsh, tmux and Yazi plugins, and rebuilds bat’s syntax cache.
+
+```sh
+cd "$HOME/dotfiles-sh" &&
+  ./install.sh --backup &&
+  ./plugins.sh --backup
+```
+
+Open a new Zsh session with `zsh -l`. Check the [Git identity](config/git/config) before committing. On Linux, finish the [Hyprland setup](linux/README.md#first-session).
+
+Zsh checks for plugin updates in the background once a week. Updates take effect in the next shell.
 
 ## Uninstall
 
-Log out of Hyprland first if you use it. From this checkout, run `./uninstall.sh` to remove the links or `./uninstall.sh --restore /path/to/backup` to also restore your files.
+Log out of Hyprland first if you use it. Choose **one** option. Both leave packages and plugins installed.
+
+**Remove the links only**
+
+```sh
+"$HOME/dotfiles-sh/uninstall.sh"
+```
+
+**Remove the links and restore your old files**
+
+Run this in Zsh and paste the backup path from step 4 when prompted.
+
+```zsh
+read -r 'backup?Installer backup path > ' &&
+  "$HOME/dotfiles-sh/uninstall.sh" --restore "$backup"
+```
