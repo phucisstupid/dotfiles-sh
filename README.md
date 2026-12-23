@@ -1,6 +1,6 @@
 # dotfiles-sh
 
-My Fish, Ghostty, tmux and LazyVim setup for macOS (AeroSpace) and Linux (Hyprland).
+My Zsh, Ghostty, tmux and LazyVim setup for macOS (AeroSpace) and Linux (Hyprland).
 
 ## Install
 
@@ -17,7 +17,9 @@ On macOS, review the [Brewfile](macos/Brewfile) and run `brew bundle --file=maco
 ./plugins.sh --backup
 ```
 
-The installer links configs to this folder, so keep it in place. Save any backup path it prints. Check the [Git identity](config/git/config) before committing.
+The installer links configs to this folder, so keep it in place. Save any backup path it prints.
+
+Open a new Zsh session and check the [Git identity](config/git/config) before committing.
 
 ## Uninstall
 

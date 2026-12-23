@@ -4,12 +4,16 @@ set -eu
 cd "$(dirname "$0")"
 work=$(mktemp -d)
 trap 'rm -rf "$work"' EXIT
-unset XDG_CONFIG_HOME XDG_CACHE_HOME XDG_DATA_HOME XDG_STATE_HOME TMUX TMUX_PANE
+unset ZDOTDIR XDG_CONFIG_HOME XDG_CACHE_HOME XDG_DATA_HOME XDG_STATE_HOME TMUX TMUX_PANE
 export HOME="$work/test home"
 mkdir "$HOME"
 
 for script in ./*.sh lib/*.sh macos/*.sh linux/*.sh bin/* macos/bin/* linux/bin/*; do
 	sh -n "$script"
+done
+
+for script in zsh/.zshenv zsh/.zshrc tests/shell.zsh; do
+	zsh -fn "$script"
 done
 
 expect_failure() {
@@ -25,14 +29,21 @@ expect_failure ./install.sh --restore missing
 expect_failure ./uninstall.sh --restore missing
 ./install.sh --platform macos --dry-run >"$work/plan"
 [ ! -e "$HOME/.config" ]
+[ ! -L "$HOME/.zshenv" ]
+[ ! -L "$HOME/.zshrc" ]
 ./install.sh --platform macos >"$work/links"
 cmp "$work/plan" "$work/links"
 [ -x "$HOME/.local/bin/open-new-window" ]
 if [ "$(uname -s)" = Darwin ] && command -v xcrun >/dev/null; then
 	"$HOME/.local/bin/open-new-window" --warm-up
 fi
-[ ! -e "$HOME/.config/sketchybar" ]
-[ ! -e "$HOME/.zshrc" ]
+[ -L "$HOME/.zshenv" ]
+[ -L "$HOME/.zshrc" ]
+# Load the linked files without personal settings or system startup scripts.
+env -i HOME="$HOME" PATH=/usr/bin:/bin "$(command -v zsh)" -d <<'EOF'
+	[[ $EDITOR == nvim && $XDG_CONFIG_HOME == "$HOME/.config" && $path[1] == "$HOME/.local/bin" ]] &&
+	(( ! $+functions[y] && ! $+aliases[s] ))
+EOF
 [ -f "$HOME/.config/aerospace/aerospace.toml" ]
 [ ! -d "$HOME/.config/hypr" ]
 [ "$(find "$HOME/Library" -name '*.json' | wc -l)" -eq 4 ]
@@ -41,12 +52,15 @@ fi
 [ -f "$HOME/.config/ghostty/config" ]
 ./uninstall.sh --platform macos >/dev/null
 [ ! -L "$HOME/.config/ghostty/config" ]
+[ ! -L "$HOME/.zshenv" ]
+[ ! -L "$HOME/.zshrc" ]
 
 export XDG_CONFIG_HOME="$work/config dir" XDG_STATE_HOME="$work/state dir"
-mkdir -p "$XDG_CONFIG_HOME/git" "$XDG_CONFIG_HOME/fish"
+mkdir -p "$XDG_CONFIG_HOME/git"
 echo original >"$XDG_CONFIG_HOME/git/config"
-ln -s /missing/target "$XDG_CONFIG_HOME/fish/config.fish"
+ln -s /missing/target "$HOME/.zshrc"
 expect_failure ./install.sh --platform linux
+[ ! -L "$HOME/.zshenv" ]
 [ ! -e "$XDG_CONFIG_HOME/bat" ]
 ./install.sh --platform linux --backup --dry-run >"$work/plan"
 [ ! -e "$XDG_STATE_HOME" ]
@@ -55,7 +69,7 @@ expect_failure ./install.sh --platform linux
 set -- "$XDG_STATE_HOME/dotfiles-sh"/backup.*
 [ "$#" -eq 1 ]
 [ "$(cat "$1/config/git/config")" = original ]
-[ "$(readlink "$1/config/fish/config.fish")" = /missing/target ]
+[ "$(readlink "$1/zsh/.zshrc")" = /missing/target ]
 [ -f "$XDG_CONFIG_HOME/hypr/hyprland.lua" ]
 [ -x "$HOME/.local/bin/automount-media" ]
 [ -f "$XDG_CONFIG_HOME/systemd/user/dotfiles-sh-hyprland.target" ]
@@ -64,11 +78,23 @@ set -- "$XDG_STATE_HOME/dotfiles-sh"/backup.*
 [ -z "$(./install.sh --platform linux --backup)" ]
 [ "$(git config -f "$XDG_CONFIG_HOME/git/config" pager.diff)" = delta ]
 
-if command -v fish >/dev/null; then
-	for script in config/fish/config.fish config/fish/functions/*.fish; do
-		fish -n "$script"
-	done
-fi
+mkdir "$work/tmp" "$work/next dir"
+cat >"$HOME/.local/bin/yazi" <<'EOF'
+#!/bin/sh
+[ "$1" = "a b" ] && [ "$#" = 2 ] || exit 1
+printf '%s' "$TEST_DIR" >"${2#--cwd-file=}"
+EOF
+cat >"$HOME/.local/bin/lazygit" <<'EOF'
+#!/bin/sh
+[ "$1" != --fail ] || exit 17
+printf '%s\n' "$1" >"$LAZYGIT_NEW_DIR_FILE"
+EOF
+chmod +x "$HOME/.local/bin/yazi" "$HOME/.local/bin/lazygit"
+env -i HOME="$HOME" PATH=/usr/bin:/bin TERM=dumb TMPDIR="$work/tmp" \
+	XDG_CONFIG_HOME="$XDG_CONFIG_HOME" XDG_STATE_HOME="$XDG_STATE_HOME" TEST_DIR="$(cd "$work/next dir" && pwd -P)" \
+	"$(command -v zsh)" -dic 'source tests/shell.zsh'
+[ -z "$(ls -A "$work/tmp")" ]
+
 if command -v lua >/dev/null; then
 	lua tests/hyprland.lua
 fi
@@ -87,10 +113,10 @@ expect_failure ./uninstall.sh --platform macos --restore "$1"
 ./uninstall.sh --platform linux --dry-run --restore "$1" >"$work/plan"
 grep -q '^Restore ' "$work/plan"
 [ -L "$XDG_CONFIG_HOME/git/config" ]
-[ -L "$1/config/fish/config.fish" ]
+[ -L "$1/zsh/.zshrc" ]
 ./uninstall.sh --platform linux --restore "$1" >/dev/null
 [ "$(cat "$XDG_CONFIG_HOME/git/config")" = original ]
-[ "$(readlink "$XDG_CONFIG_HOME/fish/config.fish")" = /missing/target ]
+[ "$(readlink "$HOME/.zshrc")" = /missing/target ]
 [ ! -L "$HOME/.local/bin/sesh" ]
 [ -z "$(./uninstall.sh --platform linux)" ]
 
@@ -98,15 +124,15 @@ grep -q '^Restore ' "$work/plan"
 ./install.sh --platform linux --backup >/dev/null
 set -- "$XDG_STATE_HOME/dotfiles-sh"/backup.*/config/git/config
 second_backup=${1%/config/git/config}
-rm "$XDG_CONFIG_HOME/git/config" "$XDG_CONFIG_HOME/fish/config.fish"
+rm "$XDG_CONFIG_HOME/git/config" "$HOME/.zshrc"
 echo mine >"$XDG_CONFIG_HOME/git/config"
-ln -s elsewhere "$XDG_CONFIG_HOME/fish/config.fish"
+ln -s elsewhere "$HOME/.zshrc"
 ./uninstall.sh --platform linux --restore "$second_backup" >/dev/null 2>"$work/warnings"
 grep -q 'Keeping ' "$work/warnings"
 [ "$(cat "$second_backup/config/git/config")" = original ]
-[ -L "$second_backup/config/fish/config.fish" ]
+[ -L "$second_backup/zsh/.zshrc" ]
 [ "$(cat "$XDG_CONFIG_HOME/git/config")" = mine ]
-[ "$(readlink "$XDG_CONFIG_HOME/fish/config.fish")" = elsewhere ]
+[ "$(readlink "$HOME/.zshrc")" = elsewhere ]
 [ ! -L "$HOME/.local/bin/sesh" ]
 
 mkdir -p "$XDG_CONFIG_HOME/hypr/hyprland.lua"

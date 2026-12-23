@@ -4,7 +4,7 @@ Use a recent Hyprland with Lua configuration, the scrolling layout, and systemd 
 
 | Group | Tools |
 | --- | --- |
-| Shell | Fish, Starship, Carapace, fzf, fd, ripgrep, eza, bat, btop, Fastfetch, zoxide, direnv, mise, pay-respects |
+| Shell | Zsh, Starship, Carapace, fzf, fd, ripgrep, eza, bat, btop, Fastfetch, zoxide, direnv, mise, pay-respects |
 | Git and terminal | Git, GitHub CLI, git-delta, LazyGit, tmux, Ghostty, wl-clipboard |
 | Editor | Neovim, C compiler, Node.js, npm, tree-sitter CLI, lua-language-server, Marksman, Pyright, Ruff, markdown-toc, markdownlint-cli2, Prettier, shfmt, StyLua |
 | File manager | Yazi with `ya`, file, jq, 7-Zip, FFmpeg, ImageMagick, Poppler, resvg, Chafa |
@@ -14,7 +14,7 @@ Use a recent Hyprland with Lua configuration, the scrolling layout, and systemd 
 
 ## First session
 
-1. Follow the [install steps](../README.md) from the repository root. If Fish appears in `/etc/shells`, use `chsh -s "$(command -v fish)"` to make it the login shell.
+1. Follow the [install steps](../README.md) from the repository root. If the path to Zsh appears in `/etc/shells`, use `chsh -s "$(command -v zsh)"` to make it the login shell.
 2. Run `systemctl --user daemon-reload`. Check `systemctl --user cat hypridle.service hyprsunset.service hyprpolkitagent.service` for the units supplied by your packages. Ensure your distribution has configured PAM for Hyprlock.
 3. Start a regular `start-hyprland` session. Hyprland imports the Wayland environment and starts `dotfiles-sh-hyprland.target`, including Ashell, Vicinae, and the removable-media automounter. Check `systemctl --user status dotfiles-sh-hyprland.target` and `hyprctl configerrors`.
 4. Run `./linux/defaults.sh` inside the session to choose Helium for web links and set the dark appearance and cursor. If Helium’s desktop file has a different name, set `HELIUM_DESKTOP` to that filename first. The shortcut expects `helium` on `PATH`.

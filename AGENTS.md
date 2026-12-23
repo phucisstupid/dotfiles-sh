@@ -20,13 +20,13 @@ Preserve these behaviors when changing `lib/links.sh`.
 - Uninstall from the same checkout with the same home, XDG paths and platform. Preview a restore with `./uninstall.sh --dry-run --restore /path/to/backup`. Remove only links to this checkout. Keep replacement files and their backups. Edits made through links remain in the repo.
 - Leave packages, plugins, caches, the login shell and OS preferences alone during uninstall.
 
-`plugins.sh` downloads missing tmux and Yazi plugins and builds bat's syntax cache. It preserves existing checkouts. Its separate `--backup` moves old Yazi plugin links to `yazi/plugins-backup.*` under the config directory. To undo that step, move the new plugin directories aside and return the saved links to `yazi/plugins/`.
+`plugins.sh` downloads missing Zsh, tmux and Yazi plugins and builds bat's syntax cache. It preserves existing checkouts. Its separate `--backup` moves old Yazi plugin links to `yazi/plugins-backup.*` under the config directory. To undo that step, move the new plugin directories aside and return the saved links to `yazi/plugins/`.
 
 ## Platform notes
 
 On macOS, install the Xcode Command Line Tools and Homebrew. Review the apps and third-party taps in [macos/Brewfile](macos/Brewfile). Select Colemak-DH, set Helium as the default browser, then open AeroSpace and grant Accessibility access. The launcher compiles on first use. `Alt+Enter` opens Ghostty and `Alt+Shift+Enter` opens the browser.
 
-To switch the login shell, ensure Homebrew's Fish path is in `/etc/shells` and run `chsh -s "$(brew --prefix)/bin/fish"` before removing the provider of the old shell.
+macOS includes Zsh. If switching login shells, check that `/bin/zsh` is in `/etc/shells` and run `chsh -s /bin/zsh` before removing the old shell.
 
 Review optional macOS scripts before running them.
 
@@ -35,15 +35,21 @@ Review optional macOS scripts before running them.
 
 For Linux packages, Hyprland session setup and optional system settings, see [linux/README.md](linux/README.md). Log out of Hyprland before uninstalling and run `systemctl --user daemon-reload` afterwards.
 
+## Shell
+
+`zsh/.zshenv` sets paths and environment variables for all Zsh invocations. Keep completion, plugins and key bindings in `zsh/.zshrc`. The installer links both files directly into `$HOME`. Keep plugin downloads in `plugins.sh` and load them from `$XDG_DATA_HOME/zsh/plugins`. Load fzf-tab after compinit and before autosuggestions. Load syntax highlighting last.
+
+Before upgrading an existing shell installation, run `./uninstall.sh` from the old revision to remove links to files that will disappear. Save old Stow-linked startup files separately before updating the checkout.
+
 ## First run and shortcuts
 
-Open Fish and run `nvim` once to bootstrap LazyVim. Review [config/git/config](config/git/config) before committing. Authenticate GitHub and Copilot locally.
+Open Zsh and run `nvim` once to bootstrap LazyVim. Review [config/git/config](config/git/config) before committing. Authenticate GitHub and Copilot locally.
 
-In Fish, `s` picks a session, `y` opens Yazi and `lg` opens LazyGit. In tmux, prefix + `s` opens the session picker and prefix + `Tab` extracts text from the pane.
+In Zsh, `s` picks a session, `y` opens Yazi and `lg` opens LazyGit. In tmux, prefix + `s` opens the session picker and prefix + `Tab` extracts text from the pane.
 
 ## Verification
 
-Run `./test.sh` from the repo root. It uses a temporary home for both platforms and covers conflict handling, repeated installs, backup restoration and files replaced after installation. Install Fish, Lua and tmux to exercise their config checks.
+Run `./test.sh` from the repo root. It uses a temporary home for both platforms and covers conflict handling, repeated installs, backup restoration and files replaced after installation. Zsh is required. Install Lua and tmux to exercise their config checks.
 
 [CI](.github/workflows/check.yml) runs the tests on macOS and Ubuntu. To reproduce the Ubuntu lint step, run
 
