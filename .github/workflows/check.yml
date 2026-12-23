@@ -26,4 +26,9 @@ jobs:
         if: runner.os == 'Linux'
         run: shellcheck -s sh ./*.sh tests/*.sh lib/*.sh macos/*.sh linux/*.sh bin/* macos/bin/* linux/bin/*
       - name: Test installation and restoration
-        run: ./test.sh
+        run: |
+          if [ "$RUNNER_OS" = Linux ]; then
+            eval "$(/home/linuxbrew/.linuxbrew/bin/brew shellenv)"
+          fi
+          brew install starship
+          ./test.sh

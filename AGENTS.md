@@ -33,6 +33,10 @@ Review optional macOS scripts before running them.
 
 For Linux packages, Hyprland session setup and optional system settings, see [linux/README.md](linux/README.md). Log out of Hyprland before uninstalling and run `systemctl --user daemon-reload` afterwards.
 
+## Starship
+
+On first install, `lib/starship.sh` builds `config/starship.toml` from the `nerd-font-symbols` preset, applies the prompt settings and adds the palette from `starship/mocha.toml`. Git ignores this generated file. Keep its link and backup path stable. Run `./install.sh` once after upgrading from the static config. To regenerate later, move the generated file aside first to preserve local edits.
+
 ## Shell
 
 `zsh/.zshenv` sets paths and environment variables for all Zsh invocations. Keep completion, plugins and key bindings in `zsh/.zshrc`. The installer links both files directly into `$HOME`. Keep plugin downloads in `plugins.sh` and load them from `$XDG_DATA_HOME/zsh/plugins`. Load fzf-tab after compinit and before autosuggestions. Load syntax highlighting last.
@@ -51,7 +55,7 @@ In Zsh, `s` picks a session, `y` opens Yazi and `lg` opens LazyGit. In tmux, pre
 
 ## Verification
 
-Run `./test.sh` from the repo root. It uses a temporary home for both platforms and covers conflict handling, repeated installs, backup restoration and files replaced after installation. Zsh is required. Install Lua and tmux to exercise their config checks.
+Run `./test.sh` from the repo root. It uses a temporary home for both platforms and covers conflict handling, repeated installs, backup restoration and files replaced after installation. Zsh and Starship are required. Install Lua and tmux to exercise their config checks.
 
 [CI](.github/workflows/check.yml) runs the tests on macOS and Ubuntu. To reproduce the Ubuntu lint step, run
 

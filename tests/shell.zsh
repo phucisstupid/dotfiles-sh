@@ -2,6 +2,7 @@
 set -eu
 [[ -o autocd && $(bindkey -lL main) == 'bindkey -A viins main' ]]
 [[ $aliases[s] == sesh && $aliases[...] == 'cd ../..' ]]
+[[ $STARSHIP_CONFIG == "$XDG_CONFIG_HOME/starship.toml" ]]
 [[ $RIPGREP_CONFIG_PATH == "$XDG_CONFIG_HOME/ripgrep/ripgreprc" ]]
 [[ $FZF_DEFAULT_OPTS_FILE == "$XDG_CONFIG_HOME/fzf/mocha.rc" ]]
 [[ $FZF_CTRL_T_COMMAND == "$FZF_DEFAULT_COMMAND" ]]

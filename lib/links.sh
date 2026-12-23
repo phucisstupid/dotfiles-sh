@@ -21,6 +21,7 @@ root=$(CDPATH='' cd -- "$(dirname "$0")/.." && pwd -P)
 config=${XDG_CONFIG_HOME:-$HOME/.config}
 state=${XDG_STATE_HOME:-$HOME/.local/state}
 bin=$HOME/.local/bin
+starship_file=$root/config/starship.toml
 
 for dir in "$HOME" "$config" "$state"; do
 	case "$dir" in
@@ -172,6 +173,7 @@ walk_tree() {
 		fail "Expected a real directory: $2"
 	fi
 	for entry in "$1"/*; do
+		[ "$entry" != "$starship_file" ] || continue
 		if [ -d "$entry" ]; then
 			walk_tree "$entry" "$2/${entry##*/}"
 		elif [ -f "$entry" ]; then
@@ -183,6 +185,8 @@ walk_tree() {
 walk_links() {
 	link_file "$root/zsh/.zshenv" "$HOME/.zshenv"
 	link_file "$root/zsh/.zshrc" "$HOME/.zshrc"
+	# Include this link in previews and restores even before the preset exists.
+	link_file "$starship_file" "$config/starship.toml"
 	walk_tree "$root/config" "$config"
 	walk_tree "$root/$platform/config" "$config"
 	walk_tree "$root/bin" "$bin"
@@ -190,10 +194,22 @@ walk_links() {
 	walk_tree "$root/helium" "$extensions"
 }
 
+if [ "$action" = install ]; then
+	if [ -L "$starship_file" ] || { exists "$starship_file" && [ ! -f "$starship_file" ]; }; then
+		fail "Expected a regular Starship config: $starship_file"
+	fi
+	if [ ! -f "$starship_file" ]; then
+		printf 'Generate %s from the Starship nerd-font-symbols preset\n' "$starship_file"
+	fi
+fi
+
 phase=check
 walk_links
 [ "$conflicts" = 0 ] || fail 'No changes made. Move conflicts aside or use --backup.'
 if ! $dry_run; then
+	if [ "$action" = install ] && [ ! -f "$starship_file" ]; then
+		sh "$root/lib/starship.sh" "$starship_file"
+	fi
 	phase=apply
 	walk_links
 fi
