@@ -23,6 +23,12 @@ expect_failure() {
 	fi
 }
 
+# Generate only in a disposable checkout, even if the real one has a local preset.
+mkdir "$work/test checkout"
+cp -R bin config helium lib linux macos starship tests zsh ./*.sh "$work/test checkout/"
+cd "$work/test checkout"
+rm -f config/starship.toml
+
 expect_failure ./install.sh --platform unknown
 expect_failure ./uninstall.sh --backup
 expect_failure ./install.sh --restore missing
@@ -31,8 +37,34 @@ expect_failure ./uninstall.sh --restore missing
 [ ! -e "$HOME/.config" ]
 [ ! -L "$HOME/.zshenv" ]
 [ ! -L "$HOME/.zshrc" ]
+[ ! -e config/starship.toml ]
+
+# A failed preset command must leave the home and checkout unchanged.
+mkdir "$work/fail"
+printf '%s\n' '#!/bin/sh' 'exit 1' >"$work/fail/starship"
+chmod +x "$work/fail/starship"
+expect_failure env PATH="$work/fail:$PATH" ./install.sh --platform macos
+[ ! -e config/starship.toml ]
+[ ! -e "$HOME/.config" ]
+[ ! -L "$HOME/.zshrc" ]
 ./install.sh --platform macos >"$work/links"
 cmp "$work/plan" "$work/links"
+[ -L "$HOME/.config/starship.toml" ]
+starship preset nerd-font-symbols -o "$work/preset.toml"
+for file in "$work/preset.toml" "$HOME/.config/starship.toml"; do
+	STARSHIP_CONFIG="$file" starship print-config git_branch.symbol directory.read_only battery.full_symbol >"$work/${file##*/}.icons"
+done
+cmp "$work/preset.toml.icons" "$work/starship.toml.icons"
+STARSHIP_CONFIG="$HOME/.config/starship.toml" starship print-config palette git_branch.style directory.style \
+	directory.truncation_length git_metrics.disabled battery.display character.vimcmd_symbol >"$work/prompt"
+grep -Fq 'palette = "catppuccin_mocha"' "$work/prompt"
+grep -Fq 'style = "bold mauve"' "$work/prompt"
+grep -Fq 'style = "bold lavender"' "$work/prompt"
+grep -Fq 'disabled = false' "$work/prompt"
+grep -Fq 'truncation_length = 4' "$work/prompt"
+grep -Fq 'threshold = 30' "$work/prompt"
+grep -Fq 'vimcmd_symbol = "[❮](subtext1)"' "$work/prompt"
+echo '# local change' >>"$HOME/.config/starship.toml"
 [ -x "$HOME/.local/bin/open-new-window" ]
 if [ "$(uname -s)" = Darwin ] && command -v xcrun >/dev/null; then
 	"$HOME/.local/bin/open-new-window" --warm-up
@@ -48,18 +80,24 @@ EOF
 [ ! -d "$HOME/.config/hypr" ]
 [ "$(find "$HOME/Library" -name '*.json' | wc -l)" -eq 4 ]
 [ -z "$(./install.sh --platform macos)" ]
+grep -q '^# local change$' "$HOME/.config/starship.toml"
 [ -n "$(./uninstall.sh --platform macos --dry-run)" ]
 [ -f "$HOME/.config/ghostty/config" ]
 ./uninstall.sh --platform macos >/dev/null
 [ ! -L "$HOME/.config/ghostty/config" ]
+[ ! -L "$HOME/.config/starship.toml" ]
 [ ! -L "$HOME/.zshenv" ]
 [ ! -L "$HOME/.zshrc" ]
 
 export XDG_CONFIG_HOME="$work/config dir" XDG_STATE_HOME="$work/state dir"
 mkdir -p "$XDG_CONFIG_HOME/git"
 echo original >"$XDG_CONFIG_HOME/git/config"
+echo '# original' >"$XDG_CONFIG_HOME/starship.toml"
+rm config/starship.toml
 ln -s /missing/target "$HOME/.zshrc"
 expect_failure ./install.sh --platform linux
+[ ! -e config/starship.toml ]
+[ "$(cat "$XDG_CONFIG_HOME/starship.toml")" = '# original' ]
 [ ! -L "$HOME/.zshenv" ]
 [ ! -e "$XDG_CONFIG_HOME/bat" ]
 ./install.sh --platform linux --backup --dry-run >"$work/plan"
@@ -69,6 +107,9 @@ expect_failure ./install.sh --platform linux
 set -- "$XDG_STATE_HOME/dotfiles-sh"/backup.*
 [ "$#" -eq 1 ]
 [ "$(cat "$1/config/git/config")" = original ]
+[ "$(cat "$1/config/starship.toml")" = '# original' ]
+[ -f "$XDG_CONFIG_HOME/starship.toml" ]
+[ -L "$XDG_CONFIG_HOME/starship.toml" ]
 [ "$(readlink "$1/zsh/.zshrc")" = /missing/target ]
 [ -f "$XDG_CONFIG_HOME/hypr/hyprland.lua" ]
 [ -x "$HOME/.local/bin/automount-media" ]
@@ -114,7 +155,11 @@ expect_failure ./uninstall.sh --platform macos --restore "$1"
 grep -q '^Restore ' "$work/plan"
 [ -L "$XDG_CONFIG_HOME/git/config" ]
 [ -L "$1/zsh/.zshrc" ]
+# Old links and backups still work if the generated target has disappeared.
+rm config/starship.toml
 ./uninstall.sh --platform linux --restore "$1" >/dev/null
+[ ! -L "$XDG_CONFIG_HOME/starship.toml" ]
+[ "$(cat "$XDG_CONFIG_HOME/starship.toml")" = '# original' ]
 [ "$(cat "$XDG_CONFIG_HOME/git/config")" = original ]
 [ "$(readlink "$HOME/.zshrc")" = /missing/target ]
 [ ! -L "$HOME/.local/bin/sesh" ]
