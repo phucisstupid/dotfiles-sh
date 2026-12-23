@@ -21,9 +21,9 @@ jobs:
         if: runner.os == 'Linux'
         run: |
           sudo apt-get update
-          sudo apt-get install -y fish lua5.4 shellcheck tmux
+          sudo apt-get install -y lua5.4 shellcheck tmux zsh
       - name: Lint shell scripts
         if: runner.os == 'Linux'
-        run: shellcheck -s sh ./*.sh lib/*.sh macos/*.sh linux/*.sh bin/* macos/bin/* linux/bin/*
+        run: shellcheck -s sh ./*.sh tests/*.sh lib/*.sh macos/*.sh linux/*.sh bin/* macos/bin/* linux/bin/*
       - name: Test installation and restoration
         run: ./test.sh

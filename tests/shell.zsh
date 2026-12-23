@@ -1,0 +1,21 @@
+# Run via test.sh with an isolated home and stub Yazi and LazyGit commands.
+set -eu
+[[ -o autocd && $(bindkey -lL main) == 'bindkey -A viins main' ]]
+[[ $aliases[s] == sesh && $aliases[...] == 'cd ../..' ]]
+[[ $RIPGREP_CONFIG_PATH == "$XDG_CONFIG_HOME/ripgrep/ripgreprc" ]]
+[[ $FZF_DEFAULT_OPTS_FILE == "$XDG_CONFIG_HOME/fzf/mocha.rc" ]]
+[[ $FZF_CTRL_T_COMMAND == "$FZF_DEFAULT_COMMAND" ]]
+[[ $HISTFILE == "$XDG_STATE_HOME/zsh/history" ]]
+[[ $TERMINAL == ghostty && $BROWSER == helium ]]
+
+start=$PWD
+y 'a b'
+[[ $PWD == "$TEST_DIR" ]]
+lg "$start"
+[[ $PWD == "$start" ]]
+if lg --fail; then
+    exit 1
+else
+    [[ $? == 17 && $PWD == "$start" ]]
+fi
+(( ! ${+LAZYGIT_NEW_DIR_FILE} ))

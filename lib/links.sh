@@ -158,6 +158,14 @@ uninstall_file() {
 	fi
 }
 
+link_file() {
+	if [ "$action" = install ]; then
+		install_file "$1" "$2"
+	else
+		uninstall_file "$1" "$2"
+	fi
+}
+
 # Link files individually so programs can still keep local state alongside them.
 walk_tree() {
 	if [ -L "$2" ] || { [ -e "$2" ] && [ ! -d "$2" ]; }; then
@@ -167,16 +175,14 @@ walk_tree() {
 		if [ -d "$entry" ]; then
 			walk_tree "$entry" "$2/${entry##*/}"
 		elif [ -f "$entry" ]; then
-			if [ "$action" = install ]; then
-				install_file "$entry" "$2/${entry##*/}"
-			else
-				uninstall_file "$entry" "$2/${entry##*/}"
-			fi
+			link_file "$entry" "$2/${entry##*/}"
 		fi
 	done
 }
 
 walk_links() {
+	link_file "$root/zsh/.zshenv" "$HOME/.zshenv"
+	link_file "$root/zsh/.zshrc" "$HOME/.zshrc"
 	walk_tree "$root/config" "$config"
 	walk_tree "$root/$platform/config" "$config"
 	walk_tree "$root/bin" "$bin"
