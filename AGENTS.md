@@ -1,0 +1,52 @@
+# Repository guidelines
+
+Keep the root README focused on installation and removal. Put maintenance and migration notes here. Use POSIX `sh` for the setup scripts and keep them independent of Nix and GNU Stow.
+
+## Where changes belong
+
+- Put shared app settings in `config/` and command-line helpers in `bin/`. Keep platform differences in the matching trees under `macos/` and `linux/`.
+- `lib/links.sh` maps individual files into `${XDG_CONFIG_HOME:-$HOME/.config}` and `~/.local/bin`. It also links the Bitwarden, Refined GitHub, SponsorBlock and Vimium manifests from `helium/` into Helium's external extensions directory.
+- `extras/` holds older app configs for reference. The installer skips it and the root Zsh files. Existing checkouts may still have links to `.zshrc` and `.zsh_plugins.txt`.
+- The [weekly workflow](.github/workflows/update-stylus.yml) refreshes the Stylus import in `browser/`. Keep the [Catppuccin license](LICENSE.catppuccin) with the theme files.
+
+## Installation and migration
+
+Keep the checkout path stable when updating an old clone. To use the renamed repository, run `git remote set-url origin https://github.com/phucisstupid/dotfiles-sh.git`. Unlink Stow-managed app directories with the old setup and retire overlapping Home Manager settings first. The installer requires real directories. Backing up a symlink saves the link, so keep its target available.
+
+Preserve these behaviors when changing `lib/links.sh`.
+
+- Both commands detect the OS and accept `--platform macos` or `--platform linux`. Check all destinations before writing. A dry run must leave the filesystem untouched.
+- Skip links already pointing to this checkout. Stop on conflicting files or foreign links unless `--backup` is set. Move conflicts under `${XDG_STATE_HOME:-$HOME/.local/state}/dotfiles-sh/backup.*` and print the directory.
+- Uninstall from the same checkout with the same home, XDG paths and platform. Preview a restore with `./uninstall.sh --dry-run --restore /path/to/backup`. Remove only links to this checkout. Keep replacement files and their backups. Edits made through links remain in the repo.
+- Leave packages, plugins, caches, the login shell and OS preferences alone during uninstall.
+
+`plugins.sh` downloads missing tmux and Yazi plugins and builds bat's syntax cache. It preserves existing checkouts. Its separate `--backup` moves old Yazi plugin links to `yazi/plugins-backup.*` under the config directory. To undo that step, move the new plugin directories aside and return the saved links to `yazi/plugins/`.
+
+## Platform notes
+
+On macOS, install the Xcode Command Line Tools and Homebrew. Review the apps and third-party taps in [macos/Brewfile](macos/Brewfile). Select Colemak-DH, set Helium as the default browser, then open AeroSpace and grant Accessibility access. The launcher compiles on first use. `Alt+Enter` opens Ghostty and `Alt+Shift+Enter` opens the browser.
+
+To switch the login shell, ensure Homebrew's Fish path is in `/etc/shells` and run `chsh -s "$(brew --prefix)/bin/fish"` before removing the provider of the old shell.
+
+Review optional macOS scripts before running them.
+
+- [macos/defaults.sh](macos/defaults.sh) changes Finder, Dock, input and accessibility preferences. It hides desktop icons and sets Trash to remove items after 30 days. Log out and back in to reload preferences.
+- [macos/system.sh](macos/system.sh) uses administrator access to change guest and console login, firewall rules and DNS servers (Cloudflare).
+
+For Linux packages, Hyprland session setup and optional system settings, see [linux/README.md](linux/README.md). Log out of Hyprland before uninstalling and run `systemctl --user daemon-reload` afterwards.
+
+## First run and shortcuts
+
+Open Fish and run `nvim` once to bootstrap LazyVim. Review [config/git/config](config/git/config) before committing. Authenticate GitHub and Copilot locally.
+
+In Fish, `s` picks a session, `y` opens Yazi and `lg` opens LazyGit. In tmux, prefix + `s` opens the session picker and prefix + `Tab` extracts text from the pane.
+
+## Verification
+
+Run `./test.sh` from the repo root. It uses a temporary home for both platforms and covers conflict handling, repeated installs, backup restoration and files replaced after installation. Install Fish, Lua and tmux to exercise their config checks.
+
+[CI](.github/workflows/check.yml) runs the tests on macOS and Ubuntu. To reproduce the Ubuntu lint step, run
+
+```sh
+shellcheck -s sh ./*.sh lib/*.sh macos/*.sh linux/*.sh bin/* macos/bin/* linux/bin/*
+```
