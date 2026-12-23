@@ -1,0 +1,13 @@
+#!/bin/sh
+set -eu
+src=${XDG_CONFIG_HOME:-$HOME/.config}/aerospace/open-new-window.m
+dir=${XDG_CACHE_HOME:-$HOME/.cache}/aerospace
+launcher=$dir/open-new-window
+if [ ! -x "$launcher" ] || [ "$src" -nt "$launcher" ]; then
+	mkdir -p "$dir"
+	tmp=$(mktemp "$dir/launcher.XXXXXXXX")
+	trap 'rm -f "$tmp"' EXIT
+	xcrun clang -O2 -fobjc-arc -framework AppKit -framework ApplicationServices "$src" -o "$tmp"
+	mv "$tmp" "$launcher"
+fi
+exec "$launcher" "$@"

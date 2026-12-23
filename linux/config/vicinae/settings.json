@@ -1,0 +1,8 @@
+{
+  "launcher_window": { "rounding": 0 },
+  "font": { "normal": { "family": "Maple Mono NF" } },
+  "theme": {
+    "dark": { "name": "catppuccin-mocha", "iconTheme": "Catppuccin Mocha Mauve" },
+    "light": { "name": "catppuccin-mocha", "iconTheme": "Catppuccin Mocha Mauve" }
+  }
+}

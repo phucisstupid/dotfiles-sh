@@ -1,0 +1,10 @@
+[Unit]
+Description=Mount removable media
+PartOf=dotfiles-sh-hyprland.target
+After=graphical-session.target dotfiles-sh-ashell.service
+
+[Service]
+ExecStart=%h/.local/bin/automount-media
+Environment=AUTOMOUNT_NOTIFY=1
+Restart=on-failure
+RestartSec=3

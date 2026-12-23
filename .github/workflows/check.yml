@@ -1,0 +1,29 @@
+name: Check dotfiles
+
+on:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    strategy:
+      matrix:
+        os: [ubuntu-latest, macos-latest]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - name: Install test tools
+        if: runner.os == 'Linux'
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y fish lua5.4 shellcheck tmux
+      - name: Lint shell scripts
+        if: runner.os == 'Linux'
+        run: shellcheck -s sh ./*.sh lib/*.sh macos/*.sh linux/*.sh bin/* macos/bin/* linux/bin/*
+      - name: Test installation and restoration
+        run: ./test.sh
