@@ -79,7 +79,9 @@ done
 
 # Check weekly after loading the plugins. A failed attempt backs off for a day.
 () {
-    [[ ${DOTFILES_ZSH_AUTO_UPDATE:-1} == 1 && -d $_zsh_plugins ]] || return 0
+    [[ ${DOTFILES_ZSH_AUTO_UPDATE:-1} == 1 ]] || return 0
+    local yazi_dir=${YAZI_CONFIG_HOME:-$XDG_CONFIG_HOME/yazi}
+    [[ -d $_zsh_plugins || -d $HOME/.tmux/plugins || -f $yazi_dir/package.toml ]] || return 0
     local state=$XDG_STATE_HOME/zsh
     local -a recent=("$state/plugins.updated"(Nm-7) "$state/plugins.log"(Nmh-24))
     (( $#recent )) && return 0
@@ -92,7 +94,7 @@ done
         zmodload zsh/system || exit 1
         : >> "$state/plugins.lock"
         zsystem flock -t 0 -f fd "$state/plugins.lock" || exit 0
-        "$script" --update-zsh > "$state/plugins.log" 2>&1 && touch "$state/plugins.updated"
+        "$script" --update > "$state/plugins.log" 2>&1 && touch "$state/plugins.updated"
     ) </dev/null >/dev/null 2>&1 &!
 }
 unset _plugin _zsh_plugins
