@@ -8,7 +8,7 @@ unset ZDOTDIR XDG_CONFIG_HOME XDG_CACHE_HOME XDG_DATA_HOME XDG_STATE_HOME TMUX T
 export HOME="$work/test home"
 mkdir "$HOME"
 
-for script in ./*.sh lib/*.sh macos/*.sh linux/*.sh bin/* macos/bin/* linux/bin/*; do
+for script in ./*.sh tests/*.sh lib/*.sh macos/*.sh linux/*.sh bin/* macos/bin/* linux/bin/*; do
 	sh -n "$script"
 done
 
@@ -139,4 +139,5 @@ mkdir -p "$XDG_CONFIG_HOME/hypr/hyprland.lua"
 expect_failure ./install.sh --platform linux --backup
 [ -d "$XDG_CONFIG_HOME/hypr/hyprland.lua" ]
 [ ! -L "$XDG_CONFIG_HOME/bat/config" ]
+sh tests/plugins.sh
 echo 'Dotfile checks passed.'

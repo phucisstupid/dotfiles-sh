@@ -76,4 +76,23 @@ for _plugin in \
 do
     [[ ! -r $_zsh_plugins/$_plugin ]] || source "$_zsh_plugins/$_plugin"
 done
+
+# Check weekly after loading the plugins. A failed attempt backs off for a day.
+() {
+    [[ ${DOTFILES_ZSH_AUTO_UPDATE:-1} == 1 && -d $_zsh_plugins ]] || return 0
+    local state=$XDG_STATE_HOME/zsh
+    local -a recent=("$state/plugins.updated"(Nm-7) "$state/plugins.log"(Nmh-24))
+    (( $#recent )) && return 0
+
+    # Resolve the installed ~/.zshrc symlink back to this checkout.
+    local script=${${(%):-%x}:A:h:h}/plugins.sh
+    [[ -x $script ]] || return 0
+    setopt localoptions nobgnice
+    (
+        zmodload zsh/system || exit 1
+        : >> "$state/plugins.lock"
+        zsystem flock -t 0 -f fd "$state/plugins.lock" || exit 0
+        "$script" --update-zsh > "$state/plugins.log" 2>&1 && touch "$state/plugins.updated"
+    ) </dev/null >/dev/null 2>&1 &!
+}
 unset _plugin _zsh_plugins

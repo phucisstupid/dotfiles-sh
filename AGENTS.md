@@ -37,6 +37,10 @@ For Linux packages, Hyprland session setup and optional system settings, see [li
 
 `zsh/.zshenv` sets paths and environment variables for all Zsh invocations. Keep completion, plugins and key bindings in `zsh/.zshrc`. The installer links both files directly into `$HOME`. Keep plugin downloads in `plugins.sh` and load them from `$XDG_DATA_HOME/zsh/plugins`. Load fzf-tab after compinit and before autosuggestions. Load syntax highlighting last.
 
+Interactive Zsh checks for updates after loading plugins. The check runs in the background every seven days and retries failed checks after 24 hours. A file lock prevents parallel automatic checks. See `$XDG_STATE_HOME/zsh/plugins.log` for the latest attempt. Set `DOTFILES_ZSH_AUTO_UPDATE=0` before starting Zsh to opt out, or run `./plugins.sh --update-zsh` to check now.
+
+Only fast-forward clean default branches with the expected origin. Keep the list in `plugins.sh` shared between installation and updates. Run `sh tests/plugins.sh` to test with local remotes and no network access.
+
 Before upgrading an existing shell installation, run `./uninstall.sh` from the old revision to remove links to files that will disappear. Save old Stow-linked startup files separately before updating the checkout.
 
 ## First run and shortcuts
@@ -52,5 +56,5 @@ Run `./test.sh` from the repo root. It uses a temporary home for both platforms 
 [CI](.github/workflows/check.yml) runs the tests on macOS and Ubuntu. To reproduce the Ubuntu lint step, run
 
 ```sh
-shellcheck -s sh ./*.sh lib/*.sh macos/*.sh linux/*.sh bin/* macos/bin/* linux/bin/*
+shellcheck -s sh ./*.sh tests/*.sh lib/*.sh macos/*.sh linux/*.sh bin/* macos/bin/* linux/bin/*
 ```
