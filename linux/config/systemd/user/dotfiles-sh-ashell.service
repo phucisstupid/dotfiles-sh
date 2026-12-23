@@ -1,0 +1,9 @@
+[Unit]
+Description=Ashell status bar
+PartOf=dotfiles-sh-hyprland.target
+After=graphical-session.target
+
+[Service]
+ExecStart=ashell
+Restart=on-failure
+RestartSec=3

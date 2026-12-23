@@ -1,0 +1,15 @@
+%YAML 1.2
+---
+name: Ghostty Config
+file_extensions: [ghostty]
+scope: source.ghostty
+contexts:
+  main:
+    - match: '^\s*#.*$'
+      scope: comment.line.number-sign.ghostty
+    - match: '^[\w-]+(?=\s*=)'
+      scope: keyword.other.ghostty
+    - match: '\b(true|false)\b'
+      scope: constant.language.ghostty
+    - match: '\b\d+(\.\d+)?\b'
+      scope: constant.numeric.ghostty

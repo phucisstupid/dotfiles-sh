@@ -1,0 +1,7 @@
+[Unit]
+Description=Hyprland desktop
+BindsTo=graphical-session.target
+PropagatesStopTo=graphical-session.target
+Wants=graphical-session-pre.target hypridle.service hyprsunset.service hyprpolkitagent.service
+Wants=dotfiles-sh-ashell.service dotfiles-sh-vicinae.service dotfiles-sh-automount.service
+After=graphical-session-pre.target

@@ -1,5 +1,6 @@
-zed/prompts
-zed/conversations
+extras/zed/prompts
+extras/zed/conversations
+config/fish/fish_variables
 
 ### Created by https://www.gitignore.io
 ### macOS ###
