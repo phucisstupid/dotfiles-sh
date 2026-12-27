@@ -5,7 +5,6 @@ tap "timescam/tap"
 # Shell and terminal tools
 brew "bat"
 brew "btop"
-brew "carapace"
 brew "direnv"
 brew "eza"
 brew "fastfetch"

@@ -58,7 +58,6 @@ if (( $+commands[starship] )) && [[ $TERM != (dumb|linux) ]]; then
 fi
 (( $+commands[pay-respects] )) && eval "$(pay-respects zsh --alias)"
 (( $+commands[mise] )) && eval "$(mise activate zsh)"
-(( $+commands[carapace] )) && eval "$(carapace _carapace zsh)"
 (( $+commands[direnv] )) && eval "$(direnv hook zsh)"
 (( $+_comps[yazi] )) && compdef y=yazi
 (( $+_comps[lazygit] )) && compdef lg=lazygit

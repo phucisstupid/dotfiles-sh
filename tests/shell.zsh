@@ -1,6 +1,7 @@
 # Run via test.sh with an isolated home and stub Yazi and LazyGit commands.
 set -eu
 [[ -o autocd && $(bindkey -lL main) == 'bindkey -A viins main' ]]
+(( $+functions[compdef] && $+_comps[cd] ))
 [[ $aliases[s] == sesh && $aliases[...] == 'cd ../..' ]]
 [[ $STARSHIP_CONFIG == "$XDG_CONFIG_HOME/starship.toml" ]]
 [[ $RIPGREP_CONFIG_PATH == "$XDG_CONFIG_HOME/ripgrep/ripgreprc" ]]
