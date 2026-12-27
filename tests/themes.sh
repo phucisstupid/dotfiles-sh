@@ -6,8 +6,12 @@ mkdir "$work/tools"
 cat >"$work/tools/ya" <<'EOF'
 #!/bin/sh
 set -eu
-[ "$1 $2" = 'pkg add' ]
 [ "$3" = yazi-rs/flavors:catppuccin-latte ]
+if [ "$1 $2" = 'pkg upgrade' ]; then
+	touch "$HOME/updated-latte"
+	exit 0
+fi
+[ "$1 $2" = 'pkg add' ]
 [ -z "${FAIL_YAZI:-}" ]
 mkdir -p "$XDG_CONFIG_HOME/yazi/flavors/catppuccin-latte.yazi"
 EOF
@@ -48,6 +52,9 @@ grep -q 'catppuccin_flavor "latte"' "$XDG_CONFIG_HOME/tmux/catppuccin.conf"
 grep -q 'outer_color = rgb(8839ef)' "$XDG_CONFIG_HOME/hypr/hyprlock.conf"
 [ "$(git config --includes -f "$XDG_CONFIG_HOME/git/config" delta.features)" = catppuccin-latte ]
 [ "$(cat "$HOME/bat.log")" = latte ]
+touch "$XDG_CONFIG_HOME/yazi/package.toml"
+./plugins.sh --update-yazi
+[ -f "$HOME/updated-latte" ]
 [ -z "$(./install.sh --platform linux)" ]
 [ "$(./themes.sh --current)" = latte ]
 

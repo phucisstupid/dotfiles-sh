@@ -2,10 +2,6 @@
 
 My Zsh, Ghostty, tmux and LazyVim setup for macOS and Linux.
 
-The first install downloads Catppuccin Mocha from GitHub. To switch, run `./themes.sh` in the checkout and pick a flavor, or use `./themes.sh latte`. Choose `latte`, `frappe`, `macchiato` or `mocha`.
-
-Reopen your apps and shell after switching. In tmux, press `Ctrl+b` then `r`. Each flavor keeps its own edits.
-
 ## Install
 
 Clone with Git. Keep this folder in place because your configs link to it.
@@ -28,7 +24,7 @@ Preview the backups and links without changing any files.
 ~/dotfiles-sh/install.sh --dry-run --backup
 ```
 
-`install.sh` backs up conflicting files and links your configs. **Save the backup path.**
+`install.sh` downloads Catppuccin Mocha from GitHub, backs up conflicting files and links your configs. **Save the backup path.**
 
 `plugins.sh` saves old Yazi links separately, installs missing plugins and rebuilds bat’s cache.
 
@@ -38,6 +34,16 @@ Preview the backups and links without changing any files.
 ```
 
 Start Zsh with `zsh -l` and check your [Git identity](config/git/config). On Linux, finish the [Hyprland setup](linux/README.md#first-session).
+
+## Change themes
+
+Run `~/dotfiles-sh/themes.sh` to open the picker, or choose `latte`, `frappe`, `macchiato` or `mocha` directly.
+
+```sh
+~/dotfiles-sh/themes.sh latte
+```
+
+Each flavor keeps its own edits. Reopen your apps and shell after switching. In tmux, press `Ctrl+b` then `r`.
 
 ## Update plugins
 

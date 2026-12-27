@@ -170,7 +170,10 @@ fi
 config=${XDG_CONFIG_HOME:-$HOME/.config}
 if [ "${3:-}" = --switch ] && command -v ya >/dev/null &&
 	[ "$(readlink "$config/yazi/theme.toml" 2>/dev/null || :)" = "$cache/current/config/yazi/theme.toml" ]; then
-	sh "$root/lib/yazi-flavor.sh" "$flavor"
+	yazi_dir=${YAZI_CONFIG_HOME:-$config/yazi}
+	if [ ! -d "$yazi_dir/flavors/catppuccin-$flavor.yazi" ]; then
+		ya pkg add "yazi-rs/flavors:catppuccin-$flavor"
+	fi
 fi
 
 if [ "$(readlink "$cache/current" 2>/dev/null || :)" != "$flavor" ]; then

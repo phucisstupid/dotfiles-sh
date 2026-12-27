@@ -61,15 +61,16 @@ for name in git mount toggle-pane smart-enter lazygit unrelated; do
 	mkdir -p "$yazi_dir/plugins/$name.yazi"
 done
 ln -s "$work" "$yazi_dir/plugins/chmod.yazi"
-mkdir -p "$yazi_dir/flavors/catppuccin-mocha.yazi"
+flavor=$(./themes.sh --current)
+mkdir -p "$yazi_dir/flavors/catppuccin-$flavor.yazi"
 touch "$yazi_dir/package.toml"
-cat >"$work/expected" <<'EOF'
+cat >"$work/expected" <<EOF
 yazi-rs/plugins:git
 yazi-rs/plugins:mount
 yazi-rs/plugins:toggle-pane
 yazi-rs/plugins:smart-enter
 Lil-Dank/lazygit
-yazi-rs/flavors:catppuccin-mocha
+yazi-rs/flavors:catppuccin-$flavor
 EOF
 
 # Loading the installed config should start one background update.

@@ -53,7 +53,7 @@ Before upgrading an existing shell installation, run `./uninstall.sh` from the o
 
 Interactive Zsh runs `./plugins.sh --update` in the background after loading plugins. A file lock prevents parallel automatic checks. Keep the seven-day interval, 24-hour failure retry, `DOTFILES_ZSH_AUTO_UPDATE=0` opt-out and `$XDG_STATE_HOME/zsh/plugins.log` shared across all three apps. The manual flags `--update-zsh`, `--update-tmux` and `--update-yazi` bypass the timer and select one group.
 
-Use the same plugin lists for installation and updates. Only fast-forward clean Zsh and tmux clones on the original default branch with the expected origin. Update installed Yazi packages, including the Mocha flavor, by ID with `ya pkg upgrade`. Honor `YAZI_CONFIG_HOME` and skip symlinks. Avoid `--discard` and bulk upgrades. Continue after individual failures and return a nonzero status so the scheduler retries. Run `sh tests/plugins.sh` to test with local Git remotes and a stub `ya`.
+Use the same plugin lists for installation and updates. Only fast-forward clean Zsh and tmux clones on the original default branch with the expected origin. Update installed Yazi packages, including the selected Catppuccin flavor, by ID with `ya pkg upgrade`. Honor `YAZI_CONFIG_HOME` and skip symlinks. Avoid `--discard` and bulk upgrades. Continue after individual failures and return a nonzero status so the scheduler retries. Run `sh tests/plugins.sh` to test with local Git remotes and a stub `ya`.
 
 ## First run and shortcuts
 
