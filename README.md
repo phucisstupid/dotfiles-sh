@@ -1,32 +1,28 @@
 # dotfiles-sh
 
-My Zsh, Ghostty, tmux and LazyVim setup for macOS and Linux.
+Zsh, Ghostty, tmux and LazyVim for macOS and Linux.
 
 ## Install
 
-Clone with Git. Keep this folder in place because your configs link to it.
+Clone the repo and keep it in place. Your config files will link to it.
 
 ```sh
 git clone https://github.com/phucisstupid/dotfiles-sh.git ~/dotfiles-sh
 ```
 
-**macOS** — Review the [Brewfile](macos/Brewfile) before installing apps and tools with [Homebrew](https://brew.sh/).
+On **Linux**, install the [required packages](linux/README.md). On **macOS**, check the [Brewfile](macos/Brewfile), then install the tools with [Homebrew](https://brew.sh/).
 
 ```sh
 brew bundle --file="$HOME/dotfiles-sh/macos/Brewfile"
 ```
 
-**Linux** — Install the [required packages](linux/README.md).
-
-Preview the backups and links without changing any files.
+Preview the links and backups without changing any files.
 
 ```sh
 ~/dotfiles-sh/install.sh --dry-run --backup
 ```
 
-`install.sh` downloads Catppuccin Mocha from GitHub, backs up conflicting files and links your configs. **Save the backup path.**
-
-`plugins.sh` saves old Yazi links separately, installs missing plugins and rebuilds bat’s cache.
+The installer backs up conflicts, downloads themes and links your configs. The plugin script saves old Yazi links separately, installs missing plugins and rebuilds bat’s cache. **Save the backup paths.**
 
 ```sh
 ~/dotfiles-sh/install.sh --backup &&
@@ -35,55 +31,42 @@ Preview the backups and links without changing any files.
 
 Start Zsh with `zsh -l` and check your [Git identity](config/git/config). On Linux, finish the [Hyprland setup](linux/README.md#first-session).
 
-## Change themes
+## Themes
 
-The default is **Mocha with Mauve**. Run `~/dotfiles-sh/themes.sh` to pick a flavor or press `a` to choose from 14 accents. Changing one keeps the other.
+Run `~/dotfiles-sh/themes.sh` to pick a flavor, or press `a` for accents. Each setting keeps the other. The default is **Mocha with Mauve**.
 
-| To do this | Run |
+| Change | Command |
 | --- | --- |
-| Open the accent picker | `~/dotfiles-sh/themes.sh --accent` |
-| Switch to Blue | `~/dotfiles-sh/themes.sh --accent blue` |
-| Switch to Latte | `~/dotfiles-sh/themes.sh latte` |
-| Restore both defaults | `~/dotfiles-sh/themes.sh mocha --accent mauve` |
+| Pick an accent | `~/dotfiles-sh/themes.sh --accent` |
+| Accent only | `~/dotfiles-sh/themes.sh --accent blue` |
+| Flavor only | `~/dotfiles-sh/themes.sh latte` |
+| Reset both | `~/dotfiles-sh/themes.sh mocha --accent mauve` |
 
-Each combination keeps its own edits. Reopen your apps and shell after switching. In tmux, press `Ctrl+b` then `r`.
+Each combination keeps its own edits. Reopen your apps and shell after switching.
 
-## Update plugins
+## Plugins
 
-Once a week, Zsh updates plugins for Zsh, tmux and Yazi in the background when you open a shell. You can also update them now.
+Zsh updates Zsh, tmux and Yazi plugins weekly in the background. To update now, run
 
 ```sh
 ~/dotfiles-sh/plugins.sh --update
 ```
 
-For one app, use `--update-zsh`, `--update-tmux` or `--update-yazi` instead.
+Use `--update-zsh`, `--update-tmux` or `--update-yazi` for one app. Reopen Zsh and Yazi to reload. In tmux, press `Ctrl+b` then `r`.
 
-Reopen Zsh and Yazi to load changes. In tmux, press `Ctrl+b` then `r`.
-
-<details>
-<summary>Update log and settings</summary>
-
-Zsh retries failed checks after 24 hours. To disable weekly checks, run `export DOTFILES_ZSH_AUTO_UPDATE=0` before starting Zsh.
-
-**Latest automatic update log**
-
-```sh
-cat "${XDG_STATE_HOME:-$HOME/.local/state}/zsh/plugins.log"
-```
-
-</details>
+See [automatic update settings and logs](AGENTS.md#plugin-updates).
 
 ## Uninstall
 
-Log out of Hyprland first if you use it. Apps and plugins stay installed.
+Log out of Hyprland first. Apps and plugins stay installed.
 
-**Remove links only**
+To remove just the links, run
 
 ```sh
 ~/dotfiles-sh/uninstall.sh
 ```
 
-**Remove links and restore files** — Paste the backup path when Zsh prompts you.
+To also restore your files, run this instead and paste the installer backup path when prompted.
 
 ```zsh
 read -r 'backup?Installer backup path > ' && ~/dotfiles-sh/uninstall.sh --restore "$backup"

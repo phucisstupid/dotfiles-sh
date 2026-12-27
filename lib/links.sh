@@ -171,6 +171,10 @@ uninstall_file() {
 link_file() {
 	key=${1#"$root"/}
 	key=${key#.themes/current/}
+	# Keep the old link targets and backup paths recognizable after sharing configs.
+	case "$key" in
+	config/fastfetch/config.jsonc | config/ghostty/config) key=$platform/$key ;;
+	esac
 	if [ "$action" = install ]; then
 		install_file "$1" "$2"
 	else
