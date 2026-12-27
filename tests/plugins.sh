@@ -127,3 +127,21 @@ fi
 [ "$(cat "$plugins/fzf-tab/version")" = third ]
 [ "$(cat "$tmux_dir/catppuccin/version")" = third ]
 cmp "$work/expected" "$HOME/ya.log"
+
+# Installation and upgrade use the same list. Old plugin links need --backup.
+cat >"$HOME/.local/bin/ya" <<'EOF'
+#!/bin/sh
+[ "$*" = 'pkg add yazi-rs/plugins:chmod' ] || exit 1
+mkdir "$XDG_CONFIG_HOME/yazi/plugins/chmod.yazi"
+EOF
+printf '%s\n' '#!/bin/sh' '[ "$*" = "cache --build" ]' >"$HOME/.local/bin/bat"
+chmod +x "$HOME/.local/bin/bat"
+if ./plugins.sh >"$work/output" 2>&1; then exit 1; fi
+grep -q 'Found linked plugin' "$work/output"
+./plugins.sh --backup >"$work/output"
+set -- "$yazi_dir"/plugins-backup.*
+[ "$#" -eq 1 ]
+[ -L "$1/chmod.yazi" ]
+[ -d "$yazi_dir/plugins/chmod.yazi" ]
+[ ! -L "$yazi_dir/plugins/chmod.yazi" ]
+./plugins.sh
