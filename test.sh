@@ -324,5 +324,6 @@ mkdir -p "$XDG_CONFIG_HOME/hypr/hyprland.lua"
 expect_failure ./install.sh --platform linux --backup
 [ -d "$XDG_CONFIG_HOME/hypr/hyprland.lua" ]
 [ ! -L "$XDG_CONFIG_HOME/bat/config" ]
+sh tests/terminal.sh
 sh tests/plugins.sh
 echo 'Dotfile checks passed.'
