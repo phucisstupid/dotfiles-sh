@@ -1,6 +1,6 @@
 # Repository guidelines
 
-Keep the root README focused on installation and removal. Put maintenance and migration notes here. Use POSIX `sh` for the setup scripts and keep them independent of Nix and GNU Stow.
+Keep the root README focused on installation, plugin updates and removal. Put maintenance and migration notes here. Use POSIX `sh` for the setup scripts and keep them independent of Nix and GNU Stow.
 
 ## Where changes belong
 
@@ -37,11 +37,13 @@ For Linux packages, Hyprland session setup and optional system settings, see [li
 
 `zsh/.zshenv` sets paths and environment variables for all Zsh invocations. Keep completion, plugins and key bindings in `zsh/.zshrc`. The installer links both files directly into `$HOME`. Keep plugin downloads in `plugins.sh` and load them from `$XDG_DATA_HOME/zsh/plugins`. Load fzf-tab after compinit and before autosuggestions. Load syntax highlighting last.
 
-Interactive Zsh checks for updates after loading plugins. The check runs in the background every seven days and retries failed checks after 24 hours. A file lock prevents parallel automatic checks. See `$XDG_STATE_HOME/zsh/plugins.log` for the latest attempt. Set `DOTFILES_ZSH_AUTO_UPDATE=0` before starting Zsh to opt out, or run `./plugins.sh --update-zsh` to check now.
-
-Only fast-forward clean default branches with the expected origin. Keep the list in `plugins.sh` shared between installation and updates. Run `sh tests/plugins.sh` to test with local remotes and no network access.
-
 Before upgrading an existing shell installation, run `./uninstall.sh` from the old revision to remove links to files that will disappear. Save old Stow-linked startup files separately before updating the checkout.
+
+## Plugin updates
+
+Interactive Zsh runs `./plugins.sh --update` in the background after loading plugins. A file lock prevents parallel automatic checks. Keep the seven-day interval, 24-hour failure retry, `DOTFILES_ZSH_AUTO_UPDATE=0` opt-out and `$XDG_STATE_HOME/zsh/plugins.log` shared across all three apps. The manual flags `--update-zsh`, `--update-tmux` and `--update-yazi` bypass the timer and select one group.
+
+Use the same plugin lists for installation and updates. Only fast-forward clean Zsh and tmux clones on the original default branch with the expected origin. Update installed Yazi packages, including the Mocha flavor, by ID with `ya pkg upgrade`. Honor `YAZI_CONFIG_HOME` and skip symlinks. Avoid `--discard` and bulk upgrades. Continue after individual failures and return a nonzero status so the scheduler retries. Run `sh tests/plugins.sh` to test with local Git remotes and a stub `ya`.
 
 ## First run and shortcuts
 

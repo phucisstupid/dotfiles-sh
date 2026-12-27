@@ -1,7 +1,8 @@
 #!/bin/sh
-# Install missing plugins or refresh only managed Zsh checkouts.
+# Install missing plugins or update the ones managed by this checkout.
 set -eu
-config=${XDG_CONFIG_HOME:-$HOME/.config}
+tmux_dir=$HOME/.tmux/plugins
+yazi_dir=${YAZI_CONFIG_HOME:-${XDG_CONFIG_HOME:-$HOME/.config}/yazi}
 zsh_dir=${XDG_DATA_HOME:-$HOME/.local/share}/zsh/plugins
 
 clone_plugin() {
@@ -10,8 +11,8 @@ clone_plugin() {
 	fi
 }
 
-update_plugin() (
-	[ -d "$2/.git" ] && [ ! -L "$2" ] || exit 0
+fast_forward() (
+	[ -d "$2/.git" ] && [ ! -L "$2" ] && [ ! -L "${2%/*}" ] || exit 0
 	cd "$2" || exit 1
 	# Only follow the original default branch of a clean, managed clone.
 	branch=$(git branch --show-current) || exit 1
@@ -30,25 +31,70 @@ update_plugin() (
 		pull --ff-only --no-rebase --no-autostash origin "$branch"
 )
 
+# Continue with the other packages if one fails. A failed run is retried tomorrow.
+update_plugin() {
+	fast_forward "$1" "$2" || failed=1
+}
+
 zsh_plugins() {
-	result=0
-	"$1" Aloxaf/fzf-tab "$zsh_dir/fzf-tab" || result=1
-	"$1" zsh-users/zsh-autosuggestions "$zsh_dir/zsh-autosuggestions" || result=1
-	"$1" zsh-users/zsh-syntax-highlighting "$zsh_dir/zsh-syntax-highlighting" || result=1
-	"$1" catppuccin/zsh-syntax-highlighting "$zsh_dir/catppuccin" || result=1
-	return "$result"
+	"$1" Aloxaf/fzf-tab "$zsh_dir/fzf-tab"
+	"$1" zsh-users/zsh-autosuggestions "$zsh_dir/zsh-autosuggestions"
+	"$1" zsh-users/zsh-syntax-highlighting "$zsh_dir/zsh-syntax-highlighting"
+	"$1" catppuccin/zsh-syntax-highlighting "$zsh_dir/catppuccin"
+}
+
+tmux_plugins() {
+	"$1" catppuccin/tmux "$tmux_dir/catppuccin"
+	"$1" christoomey/vim-tmux-navigator "$tmux_dir/vim-tmux-navigator"
+	"$1" tmux-plugins/tmux-resurrect "$tmux_dir/tmux-resurrect"
+	"$1" tmux-plugins/tmux-continuum "$tmux_dir/tmux-continuum"
+}
+
+yazi_packages() {
+	for name in git mount chmod toggle-pane smart-enter; do
+		"$1" "yazi-rs/plugins:$name" "$yazi_dir/plugins/$name.yazi"
+	done
+	"$1" Lil-Dank/lazygit "$yazi_dir/plugins/lazygit.yazi"
+	"$1" yazi-rs/flavors:catppuccin-mocha "$yazi_dir/flavors/catppuccin-mocha.yazi"
+}
+
+add_package() {
+	if [ ! -d "$2" ]; then
+		ya pkg add "$1"
+	fi
+}
+
+update_package() {
+	# Ask ya to check one package at a time so local edits only block that package.
+	if [ -d "$2" ] && [ ! -L "$2" ] && [ ! -L "${2%/*}" ]; then
+		ya pkg upgrade "$1" || failed=1
+	fi
+}
+
+update_yazi() {
+	[ -f "$yazi_dir/package.toml" ] || return 0
+	[ ! -L "$yazi_dir" ] && [ ! -L "$yazi_dir/package.toml" ] || return 0
+	if command -v ya >/dev/null; then
+		yazi_packages update_package
+	else
+		echo 'Install ya to update Yazi packages.' >&2
+		failed=1
+	fi
 }
 
 case "$*" in
 "" | --backup) ;;
---update-zsh)
+--update | --update-zsh | --update-tmux | --update-yazi)
 	export GIT_TERMINAL_PROMPT=0 GIT_ASKPASS=/bin/false
 	unset GIT_DIR GIT_WORK_TREE GIT_INDEX_FILE GIT_COMMON_DIR
-	zsh_plugins update_plugin
-	exit 0
+	failed=0
+	case "$1" in --update | --update-zsh) zsh_plugins update_plugin ;; esac
+	case "$1" in --update | --update-tmux) tmux_plugins update_plugin ;; esac
+	case "$1" in --update | --update-yazi) update_yazi ;; esac
+	exit "$failed"
 	;;
 *)
-	echo 'Usage: ./plugins.sh [--backup | --update-zsh]' >&2
+	echo 'Usage: ./plugins.sh [--backup | --update | --update-zsh | --update-tmux | --update-yazi]' >&2
 	exit 2
 	;;
 esac
@@ -60,17 +106,12 @@ for tool in git ya bat; do
 	}
 done
 
-tmux_dir=$HOME/.tmux/plugins
-clone_plugin catppuccin/tmux "$tmux_dir/catppuccin"
-clone_plugin christoomey/vim-tmux-navigator "$tmux_dir/vim-tmux-navigator"
-clone_plugin tmux-plugins/tmux-resurrect "$tmux_dir/tmux-resurrect"
-clone_plugin tmux-plugins/tmux-continuum "$tmux_dir/tmux-continuum"
-
+tmux_plugins clone_plugin
 zsh_plugins clone_plugin
 
 # Linked plugin directories can still point at the previous installation.
 # Move just those links aside when migrating, leaving local checkouts alone.
-plugins=$config/yazi/plugins
+plugins=$yazi_dir/plugins
 backup_dir=
 for name in git mount chmod toggle-pane smart-enter lazygit; do
 	path=$plugins/$name.yazi
@@ -80,23 +121,12 @@ for name in git mount chmod toggle-pane smart-enter lazygit; do
 			exit 1
 		fi
 		if [ -z "$backup_dir" ]; then
-			backup_dir=$(mktemp -d "$config/yazi/plugins-backup.XXXXXXXX")
+			backup_dir=$(mktemp -d "$yazi_dir/plugins-backup.XXXXXXXX")
 			printf 'Saving old plugin links under %s\n' "$backup_dir"
 		fi
 		mv "$path" "$backup_dir/"
 	fi
 done
 
-for name in git mount chmod toggle-pane smart-enter; do
-	if [ ! -d "$plugins/$name.yazi" ]; then
-		ya pkg add "yazi-rs/plugins:$name"
-	fi
-done
-if [ ! -d "$plugins/lazygit.yazi" ]; then
-	ya pkg add Lil-Dank/lazygit
-fi
-if [ ! -d "$config/yazi/flavors/catppuccin-mocha.yazi" ]; then
-	ya pkg add yazi-rs/flavors:catppuccin-mocha
-fi
-
+yazi_packages add_package
 bat cache --build
