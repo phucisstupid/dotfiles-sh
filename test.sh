@@ -25,10 +25,16 @@ expect_failure() {
 
 # Generate only in a disposable checkout, even if local themes already exist.
 mkdir "$work/test checkout"
-cut -d' ' -f3- lib/themes.lock >"$work/generated"
-tar -cf "$work/checkout.tar" -X "$work/generated" bin config helium lib linux macos tests zsh ./*.sh
+cp -R bin config helium lib linux macos tests zsh ./*.sh "$work/test checkout/"
 cd "$work/test checkout"
-tar -xf "$work/checkout.tar"
+
+expect_failure ./themes.sh unknown
+expect_failure ./themes.sh ../mocha
+expect_failure ./themes.sh latte frappe
+[ "$(./themes.sh --current)" = mocha ]
+[ "$(./themes.sh --list | wc -l)" -eq 4 ]
+./themes.sh --dry-run --platform linux latte >/dev/null
+[ ! -e .themes ]
 
 expect_failure ./install.sh --platform unknown
 expect_failure ./uninstall.sh --backup
@@ -48,16 +54,16 @@ PATH="$work/offline:$PATH" ./install.sh --platform macos --dry-run >"$work/plan"
 [ ! -e "$HOME/.config" ]
 [ ! -L "$HOME/.zshenv" ]
 [ ! -L "$HOME/.zshrc" ]
-[ ! -e config/starship.toml ]
-[ ! -e config/eza/theme.yml ]
-[ ! -e linux/config/ashell/config.toml ]
+[ ! -e .themes/current/config/starship.toml ]
+[ ! -e .themes/current/config/eza/theme.yml ]
+[ ! -e .themes/current/linux/config/ashell/config.toml ]
 
 # A failed preset command must leave the home and checkout unchanged.
 mkdir "$work/fail"
 printf '%s\n' '#!/bin/sh' 'exit 1' >"$work/fail/starship"
 chmod +x "$work/fail/starship"
 expect_failure env PATH="$work/fail:$PATH" ./install.sh --platform macos
-[ ! -e config/starship.toml ]
+[ ! -e .themes/current/config/starship.toml ]
 [ ! -e "$HOME/.config" ]
 [ ! -L "$HOME/.zshrc" ]
 
@@ -84,7 +90,7 @@ expect_failure env PATH="$work/fail:$PATH" ./install.sh --platform macos --backu
 grep -q 'Unexpected checksum' "$work/output"
 [ "$(cat "$HOME/.config/starship.toml")" = '# original' ]
 [ ! -e "$HOME/.local/state/dotfiles-sh" ]
-[ ! -e config/starship.toml ]
+[ ! -e .themes/current/config/starship.toml ]
 [ ! -L "$HOME/.zshrc" ]
 rm "$HOME/.config/starship.toml"
 
@@ -100,14 +106,14 @@ cmp "$work/plan" "$work/links"
 while read -r _hash _url file; do
 	case "$file" in
 	config/*)
-		[ -s "$file" ]
+		[ -s ".themes/current/$file" ]
 		[ -L "$HOME/.$file" ]
 		;;
-	linux/*) [ ! -e "$file" ] ;;
+	linux/*) [ ! -e ".themes/current/$file" ] ;;
 	esac
 done <lib/themes.lock
-[ "$(git config --includes -f "$HOME/.config/git/config" delta.catppuccin-mocha.syntax-theme)" = 'Catppuccin Mocha' ]
-grep -q '^  theme:' "$HOME/.config/lazygit/mocha.yml"
+[ "$(git config --includes -f "$HOME/.config/git/config" delta.catppuccin-mocha.syntax-theme)" = Catppuccin ]
+grep -q '^  theme:' "$HOME/.config/lazygit/catppuccin.yml"
 grep -q '^  border: rounded' "$HOME/.config/lazygit/config.yml"
 grep -q '^dark = "catppuccin-mocha"' "$HOME/.config/yazi/theme.toml"
 grep -q '^\[mgr\]' "$HOME/.config/yazi/theme.toml"
@@ -158,31 +164,31 @@ grep -q '^# local theme edit$' "$HOME/.config/eza/theme.yml"
 
 export XDG_CONFIG_HOME="$work/config dir" XDG_STATE_HOME="$work/state dir" XDG_DATA_HOME="$work/data dir"
 mkdir -p "$XDG_CONFIG_HOME/git" "$XDG_CONFIG_HOME/fzf" "$XDG_DATA_HOME/icons"
-cursor=$XDG_DATA_HOME/icons/catppuccin-mocha-mauve-cursors
+cursor=$XDG_DATA_HOME/icons/catppuccin-mauve-cursors
 ln -s /missing/cursor "$cursor"
-echo old >"$XDG_CONFIG_HOME/fzf/mocha.rc"
+echo old >"$XDG_CONFIG_HOME/fzf/catppuccin.rc"
 echo original >"$XDG_CONFIG_HOME/git/config"
 echo '# original' >"$XDG_CONFIG_HOME/starship.toml"
-mv config/starship.toml "$work/generated.toml"
+mv .themes/current/config/starship.toml "$work/generated.toml"
 ln -s /missing/target "$HOME/.zshrc"
 expect_failure ./install.sh --platform linux
-[ ! -e config/starship.toml ]
+[ ! -e .themes/current/config/starship.toml ]
 [ "$(cat "$XDG_CONFIG_HOME/starship.toml")" = '# original' ]
 [ ! -L "$HOME/.zshenv" ]
 [ ! -e "$XDG_CONFIG_HOME/bat" ]
 ./install.sh --platform linux --backup --dry-run >"$work/plan"
 [ ! -e "$XDG_STATE_HOME" ]
 [ "$(cat "$XDG_CONFIG_HOME/git/config")" = original ]
-mv "$work/generated.toml" config/starship.toml
+mv "$work/generated.toml" .themes/current/config/starship.toml
 ./install.sh --platform linux --backup >/dev/null
 [ -L "$cursor" ]
 [ -s "$cursor/index.theme" ]
-icons=$XDG_DATA_HOME/icons/Catppuccin\ Mocha\ Mauve
+icons=$XDG_DATA_HOME/icons/Catppuccin\ Mauve
 [ -L "$icons" ]
 grep -q '^Inherits=Papirus-Dark$' "$icons/index.theme"
 [ -s "$icons/48x48/places/folder.svg" ]
 [ -s "$icons/22x22/places/user-home.svg" ]
-[ -s "$XDG_DATA_HOME/vicinae/themes/catppuccin-mocha.toml" ]
+[ -s "$XDG_DATA_HOME/vicinae/themes/catppuccin.toml" ]
 [ -s "$XDG_DATA_HOME/vicinae/themes/icons/catppuccin.png" ]
 grep -q 'primary_color = { base = "#cba6f7"' "$XDG_CONFIG_HOME/ashell/config.toml"
 grep -q 'outer_color = rgb(cba6f7)' "$XDG_CONFIG_HOME/hypr/hyprlock.conf"
@@ -227,11 +233,19 @@ if command -v tmux >/dev/null; then
 	# Use a private server with no user config. -n parses without running plugins.
 	if tmux -S "$work/tmux" -f /dev/null new-session -d 'sleep 20'; then
 		tmux -S "$work/tmux" source-file -n "$XDG_CONFIG_HOME/tmux/tmux.conf"
+		# Check the theme include without loading a real tmux plugin.
+		grep '^source-file .*catppuccin.conf' "$XDG_CONFIG_HOME/tmux/tmux.conf" >"$work/theme-test.conf"
+		ln -s "$work/theme-test.conf" "$XDG_CONFIG_HOME/tmux/theme-test.conf"
+		tmux -S "$work/tmux" source-file "$XDG_CONFIG_HOME/tmux/theme-test.conf"
+		[ "$(tmux -S "$work/tmux" show-option -gqv @catppuccin_flavor)" = mocha ]
 		tmux -S "$work/tmux" kill-server
 	else
 		echo 'Skipped tmux config check (could not start private server)' >&2
 	fi
 fi
+
+# Switch a linked installation without reinstalling or touching local edits.
+sh tests/themes.sh "$work"
 
 # A failed or previewed restore must leave the installation unchanged.
 expect_failure ./uninstall.sh --platform macos --restore "$1"
@@ -240,15 +254,15 @@ grep -q '^Restore ' "$work/plan"
 [ -L "$XDG_CONFIG_HOME/git/config" ]
 [ -L "$1/zsh/.zshrc" ]
 # Old links and backups still work if the generated target has disappeared.
-mv config/starship.toml "$work/generated.toml"
-mv config/fzf/mocha.rc "$work/generated.rc"
+mv .themes/current/config/starship.toml "$work/generated.toml"
+mv .themes/current/config/fzf/catppuccin.rc "$work/generated.rc"
 PATH="$work/offline:$PATH" ./uninstall.sh --platform linux --restore "$1" >/dev/null
 [ ! -e "$HOME/curl-called" ]
-[ "$(cat "$XDG_CONFIG_HOME/fzf/mocha.rc")" = old ]
+[ "$(cat "$XDG_CONFIG_HOME/fzf/catppuccin.rc")" = old ]
 [ "$(readlink "$cursor")" = /missing/cursor ]
 [ ! -L "$icons" ]
-[ ! -L "$XDG_DATA_HOME/vicinae/themes/catppuccin-mocha.toml" ]
-mv "$work/generated.rc" config/fzf/mocha.rc
+[ ! -L "$XDG_DATA_HOME/vicinae/themes/catppuccin.toml" ]
+mv "$work/generated.rc" .themes/current/config/fzf/catppuccin.rc
 [ ! -L "$XDG_CONFIG_HOME/starship.toml" ]
 [ "$(cat "$XDG_CONFIG_HOME/starship.toml")" = '# original' ]
 [ "$(cat "$XDG_CONFIG_HOME/git/config")" = original ]
@@ -257,7 +271,7 @@ mv "$work/generated.rc" config/fzf/mocha.rc
 [ -z "$(./uninstall.sh --platform linux)" ]
 
 # Unlink must leave a replacement file and an unrelated symlink alone.
-mv "$work/generated.toml" config/starship.toml
+mv "$work/generated.toml" .themes/current/config/starship.toml
 ./install.sh --platform linux --backup >/dev/null
 set -- "$XDG_STATE_HOME/dotfiles-sh"/backup.*/config/git/config
 second_backup=${1%/config/git/config}

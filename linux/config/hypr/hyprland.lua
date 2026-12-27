@@ -1,5 +1,5 @@
-local colors = require("themes.catppuccin-mocha")
-local cursor = "catppuccin-mocha-mauve-cursors"
+local colors = require("themes.catppuccin")
+local cursor = "catppuccin-mauve-cursors"
 hl.env("XCURSOR_THEME", cursor)
 hl.env("HYPRCURSOR_THEME", cursor)
 hl.env("XCURSOR_SIZE", "24")

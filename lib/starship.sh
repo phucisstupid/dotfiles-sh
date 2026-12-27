@@ -8,7 +8,7 @@ command -v starship >/dev/null || {
 
 export STARSHIP_CONFIG="$1"
 starship preset nerd-font-symbols -o "$STARSHIP_CONFIG"
-starship config palette catppuccin_mocha
+starship config palette "catppuccin_$2"
 starship config directory.truncation_length 4
 starship config directory.style 'bold lavender'
 starship config git_branch.style 'bold mauve'

@@ -12,7 +12,7 @@ Use a recent Hyprland with Lua configuration, the scrolling layout, and systemd 
 | Services and shortcuts | D-Bus, xdg-utils, GSettings desktop schemas, brightnessctl, playerctl, grimblast, grim, slurp, libnotify, WirePlumber, PipeWire, udisks2, util-linux, udev, NetworkManager, power-profiles-daemon, UPower |
 | Appearance | Maple Mono NF, Inter, Noto Color Emoji, Papirus-Dark icons |
 
-The installer downloads Catppuccin Mocha themes, Mauve cursors and folder icons from GitHub. The folder icons use Papirus-Dark for the rest of the set.
+The installer downloads the chosen Catppuccin themes, Mauve cursors and folder icons from GitHub. The folder icons use Papirus-Dark for the rest of the set.
 
 ## First session
 
@@ -36,7 +36,7 @@ systemctl --user --no-pager status dotfiles-sh-hyprland.target
 hyprctl configerrors
 ```
 
-The session starts Ashell, Vicinae and the removable-media automounter. To make Helium the default browser and apply the dark theme, icons and cursor, run the following command inside Hyprland. If your package uses a different desktop filename, set `HELIUM_DESKTOP` first. The keyboard shortcut needs `helium` on `PATH`.
+The session starts Ashell, Vicinae and the removable-media automounter. To make Helium the default browser and apply the light or dark preference, icons and cursor, run the following command inside Hyprland. If your package uses a different desktop filename, set `HELIUM_DESKTOP` first. The keyboard shortcut needs `helium` on `PATH`.
 
 ```sh
 "$HOME/dotfiles-sh/linux/defaults.sh"

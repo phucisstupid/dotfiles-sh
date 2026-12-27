@@ -71,13 +71,19 @@ fi
 if [[ -r $XDG_CONFIG_HOME/zsh/autosuggestion-color ]]; then
     ZSH_AUTOSUGGEST_HIGHLIGHT_STYLE="fg=$(<"$XDG_CONFIG_HOME/zsh/autosuggestion-color")"
 fi
+_flavor=mocha
+if [[ -r $XDG_CONFIG_HOME/catppuccin/flavor ]]; then
+    _flavor=$(<"$XDG_CONFIG_HOME/catppuccin/flavor")
+    [[ $_flavor == (latte|frappe|macchiato|mocha) ]] || _flavor=mocha
+fi
 for _plugin in \
     zsh-autosuggestions/zsh-autosuggestions.zsh \
-    catppuccin/themes/catppuccin_mocha-zsh-syntax-highlighting.zsh \
+    "catppuccin/themes/catppuccin_${_flavor}-zsh-syntax-highlighting.zsh" \
     zsh-syntax-highlighting/zsh-syntax-highlighting.zsh
 do
     [[ ! -r $_zsh_plugins/$_plugin ]] || source "$_zsh_plugins/$_plugin"
 done
+unset _flavor
 
 # Check weekly after loading the plugins. A failed attempt backs off for a day.
 () {

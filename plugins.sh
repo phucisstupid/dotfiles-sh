@@ -100,3 +100,10 @@ if [ ! -d "$config/yazi/flavors/catppuccin-mocha.yazi" ]; then
 fi
 
 bat cache --build
+
+# A flavor may have been selected before the first installation.
+root=$(CDPATH='' cd -- "$(dirname "$0")" && pwd -P)
+flavor=$(sh "$root/themes.sh" --current)
+if [ "$flavor" != mocha ]; then
+	sh "$root/lib/yazi-flavor.sh" "$flavor"
+fi

@@ -2,7 +2,9 @@
 
 My Zsh, Ghostty, tmux and LazyVim setup for macOS (AeroSpace) and Linux (Hyprland).
 
-The first install downloads Catppuccin Mocha themes from GitHub. Later installs keep your edits.
+The first install downloads Catppuccin Mocha from GitHub. To switch, run `./themes.sh` in the checkout and pick a flavor, or use `./themes.sh latte`. Choose `latte`, `frappe`, `macchiato` or `mocha`.
+
+Reopen your apps and shell after switching. In tmux, press `Ctrl+b` then `r`. Each flavor keeps its own edits.
 
 ## Install
 
