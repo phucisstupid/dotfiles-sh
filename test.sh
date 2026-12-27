@@ -171,6 +171,7 @@ env -i HOME="$HOME" PATH=/usr/bin:/bin "$(command -v zsh)" -d <<'EOF'
 	(( ! $+functions[y] && ! $+aliases[s] ))
 EOF
 [ -f "$HOME/.config/aerospace/aerospace.toml" ]
+[ "$(readlink "$HOME/.config/fastfetch/config.jsonc")" = "$(pwd -P)/config/fastfetch/config.jsonc" ]
 [ ! -d "$HOME/.config/hypr" ]
 [ "$(find "$HOME/Library" -name '*.json' | wc -l)" -eq 4 ]
 [ -z "$(PATH="$work/offline:$PATH" ./install.sh --platform macos)" ]
@@ -187,6 +188,10 @@ grep -q '^# local theme edit$' "$HOME/.config/eza/theme.yml"
 
 export XDG_CONFIG_HOME="$work/config dir" XDG_STATE_HOME="$work/state dir" XDG_DATA_HOME="$work/data dir"
 mkdir -p "$XDG_CONFIG_HOME/git" "$XDG_CONFIG_HOME/fzf" "$XDG_DATA_HOME/icons"
+# A checkout upgrade must replace old platform links and still restore old backups.
+mkdir "$XDG_CONFIG_HOME/fastfetch" "$XDG_CONFIG_HOME/ghostty"
+ln -s "$(pwd -P)/linux/config/fastfetch/config.jsonc" "$XDG_CONFIG_HOME/fastfetch/config.jsonc"
+echo original >"$XDG_CONFIG_HOME/ghostty/config"
 cursor=$XDG_DATA_HOME/icons/catppuccin-cursors
 ln -s /missing/cursor "$cursor"
 echo old >"$XDG_CONFIG_HOME/fzf/catppuccin.rc"
@@ -219,6 +224,10 @@ grep -q 'background = 0xff11111b' "$XDG_CONFIG_HOME/hypr/hyprtoolkit.conf"
 set -- "$XDG_STATE_HOME/dotfiles-sh"/backup.*
 [ "$#" -eq 1 ]
 [ "$(cat "$1/config/git/config")" = original ]
+[ "$(cat "$1/linux/config/ghostty/config")" = original ]
+[ ! -L "$1/linux/config/fastfetch/config.jsonc" ]
+[ "$(readlink "$XDG_CONFIG_HOME/fastfetch/config.jsonc")" = "$(pwd -P)/config/fastfetch/config.jsonc" ]
+[ "$(readlink "$XDG_CONFIG_HOME/ghostty/config")" = "$(pwd -P)/config/ghostty/config" ]
 [ "$(cat "$1/config/starship.toml")" = '# original' ]
 [ -f "$XDG_CONFIG_HOME/starship.toml" ]
 [ -L "$XDG_CONFIG_HOME/starship.toml" ]
@@ -282,6 +291,8 @@ mv .themes/current/config/fzf/catppuccin.rc "$work/generated.rc"
 PATH="$work/offline:$PATH" ./uninstall.sh --platform linux --restore "$1" >/dev/null
 [ ! -e "$HOME/curl-called" ]
 [ "$(cat "$XDG_CONFIG_HOME/fzf/catppuccin.rc")" = old ]
+[ "$(cat "$XDG_CONFIG_HOME/ghostty/config")" = original ]
+[ ! -L "$XDG_CONFIG_HOME/fastfetch/config.jsonc" ]
 [ "$(readlink "$cursor")" = /missing/cursor ]
 [ ! -L "$icons" ]
 [ ! -L "$XDG_DATA_HOME/vicinae/themes/catppuccin.toml" ]
@@ -313,5 +324,6 @@ mkdir -p "$XDG_CONFIG_HOME/hypr/hyprland.lua"
 expect_failure ./install.sh --platform linux --backup
 [ -d "$XDG_CONFIG_HOME/hypr/hyprland.lua" ]
 [ ! -L "$XDG_CONFIG_HOME/bat/config" ]
+sh tests/terminal.sh
 sh tests/plugins.sh
 echo 'Dotfile checks passed.'

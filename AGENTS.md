@@ -4,7 +4,7 @@ Keep the root README focused on installation, theme selection, plugin updates an
 
 ## Where changes belong
 
-- Put shared app settings in `config/` and command-line helpers in `bin/`. Keep platform differences in the matching trees under `macos/` and `linux/`.
+- Put shared app settings in `config/` and command-line helpers in `bin/`. Keep platform differences in the matching trees under `macos/` and `linux/`. Fastfetch uses system conditions for the disk and OS labels. Fastfetch and Ghostty retain their platform-specific backup keys so older backups still restore.
 - `lib/links.sh` maps individual files into `${XDG_CONFIG_HOME:-$HOME/.config}` and `~/.local/bin`. It also links the Bitwarden, Refined GitHub, SponsorBlock and Vimium manifests from `helium/` into Helium's external extensions directory.
 
 ## Installation and migration
@@ -51,7 +51,7 @@ Before upgrading an existing shell installation, run `./uninstall.sh` from the o
 
 ## Plugin updates
 
-Interactive Zsh runs `./plugins.sh --update` in the background after loading plugins. A file lock prevents parallel automatic checks. Keep the seven-day interval, 24-hour failure retry, `DOTFILES_ZSH_AUTO_UPDATE=0` opt-out and `$XDG_STATE_HOME/zsh/plugins.log` shared across all three apps. The manual flags `--update-zsh`, `--update-tmux` and `--update-yazi` bypass the timer and select one group.
+Interactive Zsh runs `./plugins.sh --update` in the background every seven days and retries failures after 24 hours. A file lock prevents parallel automatic checks. Set `export DOTFILES_ZSH_AUTO_UPDATE=0` before starting Zsh to opt out. Read the shared log with `cat "${XDG_STATE_HOME:-$HOME/.local/state}/zsh/plugins.log"`. The manual flags `--update-zsh`, `--update-tmux` and `--update-yazi` bypass the timer and select one group.
 
 Use the same plugin lists for installation and updates. Only fast-forward clean Zsh and tmux clones on the original default branch with the expected origin. Update installed Yazi packages, including the selected Catppuccin flavor, by ID with `ya pkg upgrade`. Honor `YAZI_CONFIG_HOME` and skip symlinks. Avoid `--discard` and bulk upgrades. Continue after individual failures and return a nonzero status so the scheduler retries. Run `sh tests/plugins.sh` to test with local Git remotes and a stub `ya`.
 
