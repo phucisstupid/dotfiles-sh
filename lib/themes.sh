@@ -1,96 +1,59 @@
 #!/bin/sh
-# Build missing assets in a separate directory before selecting a flavor.
-set -eu
-root=$(CDPATH='' cd -- "$(dirname "$0")/.." && pwd -P)
-platform=$1
-flavor=$2
-case "$flavor" in
-latte) title=Latte ;;
-frappe) title=Frappe ;;
-macchiato) title=Macchiato ;;
-mocha) title=Mocha ;;
-*) exit 2 ;;
-esac
-accent=$3
-case "$accent" in ''|*[!a-z]*) exit 2 ;; esac
-grep -Fxq "$accent" "$root/lib/accents" || exit 2
-
-# Keep existing flavor-only caches as the default Mauve variant.
-selection=$flavor
-[ "$accent" = mauve ] || selection=$flavor-$accent
-cache=$root/.themes
-dir=$cache/$selection
-if [ -L "$cache" ] || [ -L "$cache/assets" ] || [ -L "$dir" ] || { [ -e "$cache/current" ] && [ ! -L "$cache/current" ]; }; then
-	echo 'Expected a local .themes folder and a managed current link.' >&2
-	exit 1
-fi
-
-check_parents() {
-	[ ! -L "$1" ] && { [ ! -e "$1" ] || [ -d "$1" ]; } || exit 1
-	case "$2" in
-	*/*) check_parents "$1/${2%%/*}" "${2#*/}" ;;
-	esac
+# Shared by the installer and the interactive switcher.
+valid_accent() {
+	case "$1" in ''|*[!a-z]*) return 1 ;; esac
+	grep -Fxq "$1" "$root/lib/accents"
 }
 
-pending=
-while read -r key url file; do
-	case "$file" in config/*|"$platform"/*) ;; *) continue ;; esac
-	check_parents "$dir" "$file"
-	[ ! -L "$dir/$file" ] || { echo "Unexpected symlink: $dir/$file" >&2; exit 1; }
-	if [ -e "$dir/$file" ]; then
-		case "$file" in
-		linux/data/icons/*) test -s "$dir/$file/index.theme" ;;
-		*) test -f "$dir/$file" ;;
-		esac
-		continue
+read_theme() {
+	root=$1
+	cache=$root/.themes
+	# Existing flavor-only caches use Mauve.
+	previous=mocha
+	if [ -L "$cache/current" ]; then
+		previous=$(readlink "$cache/current")
 	fi
-	printf 'Generate %s (%s / %s)\n' "$file" "$flavor" "$accent"
-	pending="$pending$key $url $file
-"
-done <"$root/lib/themes.lock"
-[ "${4:-}" != --dry-run ] || exit 0
+	current=${previous%%-*}
+	current_accent=mauve
+	case "$previous" in *-*) current_accent=${previous#*-} ;; esac
+	case "$current" in
+	latte|frappe|macchiato|mocha) ;;
+	*) echo 'Unexpected .themes/current target.' >&2; exit 1 ;;
+	esac
+	valid_accent "$current_accent" || { echo 'Invalid cached accent.' >&2; exit 1; }
+}
+
+check_theme_dir() {
+	[ ! -L "$1" ] && { [ ! -e "$1" ] || [ -d "$1" ]; } || exit 1
+	case "$2" in
+	*/*) check_theme_dir "$1/${2%%/*}" "${2#*/}" ;;
+	esac
+}
 
 download() {
 	curl -q -fsSL --proto '=https' --proto-redir '=https' --connect-timeout 10 --max-time 60 \
 		--parallel --parallel-max 5 --fail-early "$@"
 }
 
-generate() {
-	work=$(mktemp -d "$root/.themes.XXXXXXXX")
-	trap 'rm -rf "$work"' EXIT
-
-	# Fetch the verified palette once for templates and individual accent settings.
-	printf '%s' "$pending" | awk -v flavor="$flavor" -v title="$title" -v accent="$accent" -v palette_file="$work/palette" '
-		FILENAME == ARGV[1] { hash[$2] = $1; next }
+# Always include the Starship palette, even when only a template is missing.
+plan_assets() {
+	printf '%s\n%s' "$palette_source" "$pending" | awk -v flavor="$flavor" -v accent="$accent" -v downloads="$work/downloads" '
+		NR == FNR { hash[$2] = $1; next }
 		{
 			gsub(/@flavor@/, flavor)
-			gsub(/@Flavor@/, title)
+			gsub(/@Flavor@/, toupper(substr(flavor, 1, 1)) substr(flavor, 2))
 			gsub(/@accent@/, accent)
 		}
-		FILENAME == ARGV[2] {
-			if ($3 == "config/starship.toml") {
-				palette = $1
-				source = $2
-				if (!(palette in hash)) exit 1
-				print hash[palette], source >palette_file
-			}
-			next
-		}
-		$2 == "palette" { $1 = palette; $2 = source }
 		$1 != "-" {
 			if (!($1 in hash)) { print "Missing checksum for " $1 > "/dev/stderr"; exit 1 }
 			$1 = hash[$1]
+			if (!seen[$1]++) print $1, $2 > downloads
 		}
-		{ print }
-	' "$root/lib/themes.sha256" "$root/lib/themes.lock" - >"$work/plan"
+		NF > 2 { print }
+	' "$root/lib/themes.sha256" - >"$work/plan"
+}
 
-	if grep -q ' config/starship.toml$' "$work/plan"; then
-		mkdir -p "$work/config"
-		sh "$root/lib/starship.sh" "$work/config/starship.toml" "$flavor" "$accent"
-	fi
-
-	# Download each asset once. Verify every file before using or extracting it.
-	awk '$1 != "-" && !seen[$1]++ { print $1, $2 }' "$work/palette" "$work/plan" >"$work/downloads"
+fetch_assets() {
 	set --
 	while read -r hash url; do
 		if [ -f "$cache/assets/$hash" ] && [ ! -L "$cache/assets/$hash" ]; then
@@ -118,13 +81,17 @@ generate() {
 			exit 1
 		fi
 	done <"$work/downloads"
+}
 
-	read -r palette_hash _url <"$work/palette"
-	color=$(awk -v accent="$accent" '$1 == accent { print substr($3, 2, 7) }' "$work/$palette_hash")
+render_themes() {
+	read -r palette_hash _url <"$work/downloads"
+	palette=$work/$palette_hash
+	color=$(awk -v accent="$accent" '$1 == accent { print substr($3, 2, 7) }' "$palette")
 	printf '%s\n' "$color" | grep -Eq '^#[a-fA-F0-9]{6}$' || exit 1
 
-	while read -r hash _url file; do
+	while read -r hash url file; do
 		asset=$work/$hash
+		[ "$url" != palette ] || asset=$palette
 		target=$work/$file
 		mkdir -p "${target%/*}"
 		case "$file" in
@@ -198,6 +165,18 @@ generate() {
 		esac
 		[ -d "$target" ] || [ -s "$target" ] || { echo "Empty theme: $file" >&2; exit 1; }
 	done <"$work/plan"
+}
+
+generate() {
+	work=$(mktemp -d "$root/.themes.XXXXXXXX")
+	trap 'rm -rf "$work"' EXIT
+	plan_assets
+	if grep -q ' config/starship.toml$' "$work/plan"; then
+		mkdir -p "$work/config"
+		sh "$root/lib/starship.sh" "$work/config/starship.toml" "$flavor" "$accent"
+	fi
+	fetch_assets
+	render_themes
 
 	# Reuse verified assets when only the accent changes.
 	mkdir -p "$cache/assets"
@@ -212,19 +191,52 @@ generate() {
 	done <"$work/plan"
 }
 
-if [ -n "$pending" ]; then
-	generate
-fi
-# Fetch Yazi's matching preview styles before activating a new selection.
-config=${XDG_CONFIG_HOME:-$HOME/.config}
-if [ "${4:-}" = --switch ] && command -v ya >/dev/null &&
-	[ "$(readlink "$config/yazi/theme.toml" 2>/dev/null || :)" = "$cache/current/config/yazi/theme.toml" ]; then
-	yazi_dir=${YAZI_CONFIG_HOME:-$config/yazi}
-	if [ ! -d "$yazi_dir/flavors/catppuccin-$flavor.yazi" ]; then
-		ya pkg add "yazi-rs/flavors:catppuccin-$flavor"
+# Keep temporary files, traps and renderer variables local to this operation.
+apply_theme() (
+	target_platform=$1
+	flavor=$2
+	accent=$3
+	preview=$4
+	# Keep existing flavor-only caches as the default Mauve variant.
+	selection=$flavor
+	[ "$accent" = mauve ] || selection=$flavor-$accent
+	dir=$cache/$selection
+	if [ -L "$cache" ] || [ -L "$cache/assets" ] || [ -L "$dir" ] || { [ -e "$cache/current" ] && [ ! -L "$cache/current" ]; }; then
+		echo 'Expected a local .themes folder and a managed current link.' >&2
+		exit 1
 	fi
-fi
 
-if [ "$(readlink "$cache/current" 2>/dev/null || :)" != "$selection" ]; then
-	ln -sfn "$selection" "$cache/current"
-fi
+	pending=
+	while read -r key url file; do
+		case "$file" in config/*|"$target_platform"/*) ;; *) continue ;; esac
+		if [ "$file" = config/starship.toml ]; then palette_source="$key $url"; fi
+		check_theme_dir "$dir" "$file"
+		[ ! -L "$dir/$file" ] || { echo "Unexpected symlink: $dir/$file" >&2; exit 1; }
+		if [ -e "$dir/$file" ]; then
+			case "$file" in
+			linux/data/icons/*) test -s "$dir/$file/index.theme" ;;
+			*) test -f "$dir/$file" ;;
+			esac
+			continue
+		fi
+		printf 'Generate %s (%s / %s)\n' "$file" "$flavor" "$accent"
+		pending="$pending$key $url $file
+"
+	done <"$root/lib/themes.lock"
+	if $preview; then exit 0; fi
+	if [ -n "$pending" ]; then generate; fi
+
+	# Fetch Yazi's matching preview styles before activating a new selection.
+	config=${XDG_CONFIG_HOME:-$HOME/.config}
+	if [ "$current" != "$flavor" ] && command -v ya >/dev/null &&
+		[ "$(readlink "$config/yazi/theme.toml" 2>/dev/null || :)" = "$cache/current/config/yazi/theme.toml" ]; then
+		yazi_dir=${YAZI_CONFIG_HOME:-$config/yazi}
+		if [ ! -d "$yazi_dir/flavors/catppuccin-$flavor.yazi" ]; then
+			ya pkg add "yazi-rs/flavors:catppuccin-$flavor"
+		fi
+	fi
+
+	if [ "$(readlink "$cache/current" 2>/dev/null || :)" != "$selection" ]; then
+		ln -sfn "$selection" "$cache/current"
+	fi
+)

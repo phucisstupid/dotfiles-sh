@@ -10,24 +10,9 @@ usage() {
 	echo 'Omit either setting to keep it. Use --accent alone for the color picker.'
 }
 
-valid_accent() {
-	case "$1" in ''|*[!a-z]*) return 1 ;; esac
-	grep -Fxq "$1" lib/accents
-}
-
-# Existing flavor-only caches use Mauve.
-selection=mocha
-if [ -L .themes/current ]; then
-	selection=$(readlink .themes/current)
-fi
-current=${selection%%-*}
-current_accent=mauve
-case "$selection" in *-*) current_accent=${selection#*-} ;; esac
-case "$current" in
-latte|frappe|macchiato|mocha) ;;
-*) echo 'Unexpected .themes/current target.' >&2; exit 1 ;;
-esac
-valid_accent "$current_accent" || { echo 'Invalid cached accent.' >&2; exit 1; }
+# shellcheck source=lib/themes.sh
+. "$root/lib/themes.sh"
+read_theme "$root"
 
 dry=false
 platform=
@@ -138,13 +123,8 @@ if [ -z "$platform" ]; then
 	esac
 fi
 printf 'Catppuccin %s / %s -> %s / %s (%s)\n' "$current" "$current_accent" "$flavor" "$accent" "$platform"
-if $dry; then
-	sh lib/themes.sh "$platform" "$flavor" "$accent" --dry-run
-	exit 0
-fi
-mode=--switch
-if [ "$flavor" = "$current" ]; then mode=--accent; fi
-sh lib/themes.sh "$platform" "$flavor" "$accent" "$mode"
+apply_theme "$platform" "$flavor" "$accent" "$dry"
+if $dry; then exit 0; fi
 
 config=${XDG_CONFIG_HOME:-$HOME/.config}
 if [ "$(readlink "$config/catppuccin/flavor" 2>/dev/null || :)" != "$root/.themes/current/config/catppuccin/flavor" ]; then
@@ -153,7 +133,7 @@ if [ "$(readlink "$config/catppuccin/flavor" 2>/dev/null || :)" != "$root/.theme
 fi
 if [ "$current" != "$flavor" ] && command -v bat >/dev/null; then
 	if ! bat cache --build; then
-		ln -sfn "$selection" .themes/current
+		ln -sfn "$previous" .themes/current
 		echo "Could not refresh bat. Restored $current / $current_accent." >&2
 		exit 1
 	fi

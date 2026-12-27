@@ -261,13 +261,10 @@ phase=check
 walk_links
 [ "$conflicts" = 0 ] || fail 'No changes made. Move conflicts aside or use --backup.'
 if [ "$action" = install ]; then
-	flavor=$(sh "$root/themes.sh" --current)
-	accent=$(sh "$root/themes.sh" --current-accent)
-	if $dry_run; then
-		sh "$root/lib/themes.sh" "$platform" "$flavor" "$accent" --dry-run
-	else
-		sh "$root/lib/themes.sh" "$platform" "$flavor" "$accent"
-	fi
+	# shellcheck source=lib/themes.sh
+	. "$root/lib/themes.sh"
+	read_theme "$root"
+	apply_theme "$platform" "$current" "$current_accent" "$dry_run"
 fi
 if ! $dry_run; then
 	phase=apply
