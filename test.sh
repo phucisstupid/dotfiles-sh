@@ -23,16 +23,18 @@ expect_failure() {
 	fi
 }
 
-# Generate only in a disposable checkout, even if the real one has a local preset.
+# Generate only in a disposable checkout, even if local themes already exist.
 mkdir "$work/test checkout"
-cp -R bin config helium lib linux macos tests zsh ./*.sh "$work/test checkout/"
+cut -d' ' -f3- lib/themes.lock >"$work/generated"
+tar -cf "$work/checkout.tar" -X "$work/generated" bin config helium lib linux macos tests zsh ./*.sh
 cd "$work/test checkout"
-rm -f config/starship.toml
+tar -xf "$work/checkout.tar"
 
 expect_failure ./install.sh --platform unknown
 expect_failure ./uninstall.sh --backup
 expect_failure ./install.sh --restore missing
 expect_failure ./uninstall.sh --restore missing
+
 # Dry runs and repeated installs must work without network access.
 mkdir "$work/offline"
 cat >"$work/offline/curl" <<'EOF'
@@ -47,6 +49,8 @@ PATH="$work/offline:$PATH" ./install.sh --platform macos --dry-run >"$work/plan"
 [ ! -L "$HOME/.zshenv" ]
 [ ! -L "$HOME/.zshrc" ]
 [ ! -e config/starship.toml ]
+[ ! -e config/eza/theme.yml ]
+[ ! -e linux/config/ashell/config.toml ]
 
 # A failed preset command must leave the home and checkout unchanged.
 mkdir "$work/fail"
@@ -63,7 +67,17 @@ echo '# original' >"$HOME/.config/starship.toml"
 expect_failure env PATH="$work/offline:$PATH" ./install.sh --platform macos --backup
 grep -q 'Could not download' "$work/output"
 rm "$HOME/curl-called"
-printf '%s\n' '#!/bin/sh' 'echo incomplete' >"$work/fail/curl"
+cat >"$work/fail/curl" <<'EOF'
+#!/bin/sh
+for arg do
+	if [ "$arg" = -o ]; then
+		echo incomplete >"$2"
+		exit 0
+	fi
+	shift
+done
+exit 1
+EOF
 chmod +x "$work/fail/curl"
 rm "$work/fail/starship"
 expect_failure env PATH="$work/fail:$PATH" ./install.sh --platform macos --backup
@@ -74,8 +88,30 @@ grep -q 'Unexpected checksum' "$work/output"
 [ ! -L "$HOME/.zshrc" ]
 rm "$HOME/.config/starship.toml"
 
+# Preflight destinations that do not exist in a fresh checkout.
+ln -s "$work" "$HOME/.config/eza"
+expect_failure env PATH="$work/offline:$PATH" ./install.sh --platform macos --backup
+grep -q 'Expected a real directory' "$work/output"
+[ ! -e "$HOME/curl-called" ]
+rm "$HOME/.config/eza"
+
 ./install.sh --platform macos >"$work/links"
 cmp "$work/plan" "$work/links"
+while read -r _hash _url file; do
+	case "$file" in
+	config/*)
+		[ -s "$file" ]
+		[ -L "$HOME/.$file" ]
+		;;
+	linux/*) [ ! -e "$file" ] ;;
+	esac
+done <lib/themes.lock
+[ "$(git config --includes -f "$HOME/.config/git/config" delta.catppuccin-mocha.syntax-theme)" = 'Catppuccin Mocha' ]
+grep -q '^  theme:' "$HOME/.config/lazygit/mocha.yml"
+grep -q '^  border: rounded' "$HOME/.config/lazygit/config.yml"
+grep -q '^dark = "catppuccin-mocha"' "$HOME/.config/yazi/theme.toml"
+grep -q '^\[mgr\]' "$HOME/.config/yazi/theme.toml"
+echo '# local theme edit' >>"$HOME/.config/eza/theme.yml"
 [ -L "$HOME/.config/starship.toml" ]
 starship preset nerd-font-symbols -o "$work/preset.toml"
 for file in "$work/preset.toml" "$HOME/.config/starship.toml"; do
@@ -111,6 +147,7 @@ EOF
 [ -z "$(PATH="$work/offline:$PATH" ./install.sh --platform macos)" ]
 [ ! -e "$HOME/curl-called" ]
 grep -q '^# local change$' "$HOME/.config/starship.toml"
+grep -q '^# local theme edit$' "$HOME/.config/eza/theme.yml"
 [ -n "$(./uninstall.sh --platform macos --dry-run)" ]
 [ -f "$HOME/.config/ghostty/config" ]
 ./uninstall.sh --platform macos >/dev/null
@@ -119,8 +156,11 @@ grep -q '^# local change$' "$HOME/.config/starship.toml"
 [ ! -L "$HOME/.zshenv" ]
 [ ! -L "$HOME/.zshrc" ]
 
-export XDG_CONFIG_HOME="$work/config dir" XDG_STATE_HOME="$work/state dir"
-mkdir -p "$XDG_CONFIG_HOME/git"
+export XDG_CONFIG_HOME="$work/config dir" XDG_STATE_HOME="$work/state dir" XDG_DATA_HOME="$work/data dir"
+mkdir -p "$XDG_CONFIG_HOME/git" "$XDG_CONFIG_HOME/fzf" "$XDG_DATA_HOME/icons"
+cursor=$XDG_DATA_HOME/icons/catppuccin-mocha-mauve-cursors
+ln -s /missing/cursor "$cursor"
+echo old >"$XDG_CONFIG_HOME/fzf/mocha.rc"
 echo original >"$XDG_CONFIG_HOME/git/config"
 echo '# original' >"$XDG_CONFIG_HOME/starship.toml"
 mv config/starship.toml "$work/generated.toml"
@@ -135,6 +175,18 @@ expect_failure ./install.sh --platform linux
 [ "$(cat "$XDG_CONFIG_HOME/git/config")" = original ]
 mv "$work/generated.toml" config/starship.toml
 ./install.sh --platform linux --backup >/dev/null
+[ -L "$cursor" ]
+[ -s "$cursor/index.theme" ]
+icons=$XDG_DATA_HOME/icons/Catppuccin\ Mocha\ Mauve
+[ -L "$icons" ]
+grep -q '^Inherits=Papirus-Dark$' "$icons/index.theme"
+[ -s "$icons/48x48/places/folder.svg" ]
+[ -s "$icons/22x22/places/user-home.svg" ]
+[ -s "$XDG_DATA_HOME/vicinae/themes/catppuccin-mocha.toml" ]
+[ -s "$XDG_DATA_HOME/vicinae/themes/icons/catppuccin.png" ]
+grep -q 'primary_color = { base = "#cba6f7"' "$XDG_CONFIG_HOME/ashell/config.toml"
+grep -q 'outer_color = rgb(cba6f7)' "$XDG_CONFIG_HOME/hypr/hyprlock.conf"
+grep -q 'background = 0xff11111b' "$XDG_CONFIG_HOME/hypr/hyprtoolkit.conf"
 set -- "$XDG_STATE_HOME/dotfiles-sh"/backup.*
 [ "$#" -eq 1 ]
 [ "$(cat "$1/config/git/config")" = original ]
@@ -147,7 +199,8 @@ set -- "$XDG_STATE_HOME/dotfiles-sh"/backup.*
 [ -f "$XDG_CONFIG_HOME/systemd/user/dotfiles-sh-hyprland.target" ]
 [ ! -e "$XDG_CONFIG_HOME/aerospace" ]
 [ "$(find "$XDG_CONFIG_HOME/net.imput.helium" -name '*.json' | wc -l)" -eq 4 ]
-[ -z "$(./install.sh --platform linux --backup)" ]
+[ -z "$(PATH="$work/offline:$PATH" ./install.sh --platform linux --backup)" ]
+[ ! -e "$HOME/curl-called" ]
 [ "$(git config -f "$XDG_CONFIG_HOME/git/config" pager.diff)" = delta ]
 
 mkdir "$work/tmp" "$work/next dir"
@@ -188,7 +241,14 @@ grep -q '^Restore ' "$work/plan"
 [ -L "$1/zsh/.zshrc" ]
 # Old links and backups still work if the generated target has disappeared.
 mv config/starship.toml "$work/generated.toml"
-./uninstall.sh --platform linux --restore "$1" >/dev/null
+mv config/fzf/mocha.rc "$work/generated.rc"
+PATH="$work/offline:$PATH" ./uninstall.sh --platform linux --restore "$1" >/dev/null
+[ ! -e "$HOME/curl-called" ]
+[ "$(cat "$XDG_CONFIG_HOME/fzf/mocha.rc")" = old ]
+[ "$(readlink "$cursor")" = /missing/cursor ]
+[ ! -L "$icons" ]
+[ ! -L "$XDG_DATA_HOME/vicinae/themes/catppuccin-mocha.toml" ]
+mv "$work/generated.rc" config/fzf/mocha.rc
 [ ! -L "$XDG_CONFIG_HOME/starship.toml" ]
 [ "$(cat "$XDG_CONFIG_HOME/starship.toml")" = '# original' ]
 [ "$(cat "$XDG_CONFIG_HOME/git/config")" = original ]

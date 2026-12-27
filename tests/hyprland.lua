@@ -17,6 +17,9 @@ hl = {
   config = function(c)
     assert(c.input.kb_variant == "colemak_dh")
     assert(c.general.layout == "scrolling")
+    assert(c.general["col.active_border"] == "rgb(cba6f7)")
+    assert(c.general["col.inactive_border"] == "rgb(313244)")
+    assert(c.misc.background_color == "rgb(1e1e2e)")
   end,
   window_rule = function() end,
   bind = function(key, fn)

@@ -2,6 +2,8 @@
 
 My Zsh, Ghostty, tmux and LazyVim setup for macOS (AeroSpace) and Linux (Hyprland).
 
+The first install downloads Catppuccin Mocha themes from GitHub. Later installs keep your edits.
+
 ## Install
 
 Run one block at a time as your normal user. Stop if a command fails.

@@ -33,11 +33,15 @@ Review optional macOS scripts before running them.
 
 For Linux packages, Hyprland session setup and optional system settings, see [linux/README.md](linux/README.md). Log out of Hyprland before uninstalling and run `systemctl --user daemon-reload` afterwards.
 
-## Starship
+## Themes
 
-On first install, `lib/starship.sh` builds `config/starship.toml` from the `nerd-font-symbols` preset and applies the custom prompt settings. It uses `curl` to fetch [Catppuccin Mocha](https://github.com/catppuccin/starship/blob/main/themes/mocha.toml) and verifies the SHA-256 checksum before appending the palette. When updating the palette, review the upstream file and update both the commit and checksum in the script.
+Run `./install.sh` once after upgrading from the bundled themes. The installer downloads missing files before making backups or links. Dry runs, uninstall and repeat installs with all files present work offline. To regenerate a theme, move its generated file aside and rerun `./install.sh`. Keep local edits outside the linked trees when saving a copy.
 
-Git ignores the generated config. Keep its link and backup path stable. Run `./install.sh` once after upgrading from the static config. Later installs reuse the file offline. To regenerate it, move `config/starship.toml` aside first to preserve local edits, then rerun `./install.sh`.
+Each line in `lib/themes.lock` lists a SHA-256 checksum, a pinned GitHub URL and the output path. Lines starting with `- palette` reuse the Starship palette. Review the source and checksum together when updating a pin. Add new output paths to `.gitignore` and keep existing paths stable so older links and backups still work. Never commit generated files.
+
+- `lib/themes.sh` verifies downloads before using them. Starship combines the Nerd Font preset and custom settings from `lib/starship.sh` with Mocha. Zsh reads the autosuggestion color from the same palette.
+- Git includes the Mocha section for Delta. LazyGit reads both files through `LG_CONFIG_FILE`. Yazi keeps the installed flavor for previews and file icons. Run `./plugins.sh` to install that flavor and the Zsh and tmux themes and to refresh bat’s cache. LazyVim installs its own Catppuccin plugin.
+- On Linux, edit `linux/templates/` to change the Ashell, Hyprlock and Hyprtoolkit settings. Hyprland imports Catppuccin’s Lua theme. Vicinae uses its own GitHub theme. Its files, the cursor theme and the Papirus folder icons link under `${XDG_DATA_HOME:-$HOME/.local/share}`. The folder theme inherits the system Papirus-Dark icons.
 
 ## Shell
 
@@ -57,7 +61,7 @@ In Zsh, `s` picks a session, `y` opens Yazi and `lg` opens LazyGit. In tmux, pre
 
 ## Verification
 
-Run `./test.sh` from the repo root. It uses a temporary home for both platforms and covers conflict handling, repeated installs, backup restoration and files replaced after installation. The tests need Zsh, Starship and `curl` with access to GitHub for one palette download. Install Lua and tmux to exercise their config checks.
+Run `./test.sh` from the repo root. It uses a temporary home for both platforms and covers conflict handling, repeated installs, backup restoration and files replaced after installation. The tests need Zsh, Starship, `curl` with parallel transfers, `tar`, `unzip` and access to GitHub. Install Lua and tmux to exercise their config checks.
 
 [CI](.github/workflows/check.yml) runs the tests on macOS and Ubuntu. To reproduce the Ubuntu lint step, run
 

@@ -1,0 +1,19 @@
+712699ad27db93deddda4577ab9753f76e0c82652e63c7982085343c8ca01f9c https://raw.githubusercontent.com/catppuccin/starship/5906cc369dd8207e063c0e6e2d27bd0c0b567cb8/themes/mocha.toml config/starship.toml
+395566f08ceb301b936b91c077690ef94f7aeb651b121553f201c99c2bd4aa77 https://raw.githubusercontent.com/catppuccin/bat/6810349b28055dce54076712fc05fc68da4b8ec0/themes/Catppuccin%20Mocha.tmTheme config/bat/themes/Catppuccin Mocha.tmTheme
+4c7469ab9bda282c1ff606aca37c9c0b84cd0cb66d041e4e7e1fed39791f4644 https://raw.githubusercontent.com/catppuccin/btop/f437574b600f1c6d932627050b15ff5153b58fa3/themes/catppuccin_mocha.theme config/btop/themes/catppuccin_mocha.theme
+f0580ada6b1e3767b718b25116a2ababec314474a12d1a796c917ef93d63b455 https://raw.githubusercontent.com/catppuccin/delta/011516f5d14f66b771b3e716f29c77231e008c74/catppuccin.gitconfig config/git/catppuccin.gitconfig
+4870baf68074aab617a51148f758a22d33235f814135d243615e402d2eb0fdb7 https://raw.githubusercontent.com/catppuccin/eza/70f805f6cc27fa5b91750b75afb4296a0ec7fec9/themes/mocha/catppuccin-mocha-mauve.yml config/eza/theme.yml
+15529c0dbebbffa262805ccb933ea6793b3f14f2db91b3fd31cc30e1bb7d0c62 https://raw.githubusercontent.com/catppuccin/fzf/7508f8141286fb95249100a2b5325960320dcf32/themes/catppuccin-fzf-mocha.rc config/fzf/mocha.rc
+b702725c971bf427f614362ab962e6a81690b1a922370bd80b177425ff978199 https://raw.githubusercontent.com/catppuccin/ghostty/92b40c1137b647bdc21f999c098d19d3f59a0227/themes/catppuccin-mocha.conf config/ghostty/themes/catppuccin-mocha
+e11c510590cedaf260f331d1c45a75ef6353f3a07ca1317b7cc01d0745f9c396 https://raw.githubusercontent.com/catppuccin/glamour/00c97fa3823d272d9d041d5d872ae6335555a776/themes/catppuccin-mocha.json config/glamour/mocha.json
+c589209bf5975eb75563fef8d81f54caf612fe624f879065a7dfd74a96dc50e0 https://raw.githubusercontent.com/catppuccin/lazygit/1a4b26cbc2b5be05cc5494d0d7f764120a2cf86d/themes-mergable/mocha/mauve.yml config/lazygit/mocha.yml
+79d14028498ecf7da42fe3dc53b4436b43a24c723a0dea93020bffd23d235436 https://raw.githubusercontent.com/catppuccin/yazi/d62802be39210ea10e54b3e3b09735c6cb9e57c1/themes/mocha/catppuccin-mocha-mauve.toml config/yazi/theme.toml
+- palette config/zsh/autosuggestion-color
+130610beada20a3910bc1f9ba4ca72f4789e6a1286135d018c9508abf47c2b55 https://raw.githubusercontent.com/catppuccin/hyprland/9f03f26fc10a00e00ec6b2ac2a41e44d16297548/themes/catppuccin-mocha.lua linux/config/hypr/themes/catppuccin-mocha.lua
+- palette linux/config/ashell/config.toml
+- palette linux/config/hypr/hyprlock.conf
+- palette linux/config/hypr/hyprtoolkit.conf
+3d23ff3b5818fd82fb7654642a28fdb767b22d1cca11fff36e262f7566cdbc70 https://raw.githubusercontent.com/vicinaehq/vicinae/5afeea7ffcd1efb5e9eff67f0b86be2dcf02c103/extra/themes/catppuccin-mocha.toml linux/data/vicinae/themes/catppuccin-mocha.toml
+fda1619b815c48c4f0166f38f0db850b4f72682604f66c6f64cdc152046803e5 https://raw.githubusercontent.com/vicinaehq/vicinae/5afeea7ffcd1efb5e9eff67f0b86be2dcf02c103/extra/themes/icons/catppuccin.png linux/data/vicinae/themes/icons/catppuccin.png
+971e113a49de65529b3b706ce8529c1c80f22b2828b9c2f4732b3363fb69fcbb https://github.com/catppuccin/cursors/releases/download/v2.0.0/catppuccin-mocha-mauve-cursors.zip linux/data/icons/catppuccin-mocha-mauve-cursors
+52105ae8a0b97ec6d6d9d3978f9ab7b4c274d9eb752e79c22fe30dc153cc2a5b https://codeload.github.com/catppuccin/papirus-folders/tar.gz/f83671d17ea67e335b34f8028a7e6d78bca735d7 linux/data/icons/Catppuccin Mocha Mauve

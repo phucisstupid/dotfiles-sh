@@ -5,6 +5,8 @@ set -eu
 [[ $STARSHIP_CONFIG == "$XDG_CONFIG_HOME/starship.toml" ]]
 [[ $RIPGREP_CONFIG_PATH == "$XDG_CONFIG_HOME/ripgrep/ripgreprc" ]]
 [[ $FZF_DEFAULT_OPTS_FILE == "$XDG_CONFIG_HOME/fzf/mocha.rc" ]]
+[[ $LG_CONFIG_FILE == "$XDG_CONFIG_HOME/lazygit/config.yml,$XDG_CONFIG_HOME/lazygit/mocha.yml" ]]
+[[ $ZSH_AUTOSUGGEST_HIGHLIGHT_STYLE == 'fg=#6c7086' ]]
 [[ $FZF_CTRL_T_COMMAND == "$FZF_DEFAULT_COMMAND" ]]
 [[ $HISTFILE == "$XDG_STATE_HOME/zsh/history" ]]
 [[ $TERMINAL == ghostty && $BROWSER == helium ]]

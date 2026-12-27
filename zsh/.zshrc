@@ -68,7 +68,9 @@ _zsh_plugins="$XDG_DATA_HOME/zsh/plugins"
 if [[ -t 0 && -r $_zsh_plugins/fzf-tab/fzf-tab.plugin.zsh ]] && (( $+commands[fzf] )); then
     source "$_zsh_plugins/fzf-tab/fzf-tab.plugin.zsh"
 fi
-ZSH_AUTOSUGGEST_HIGHLIGHT_STYLE='fg=#6c7086'
+if [[ -r $XDG_CONFIG_HOME/zsh/autosuggestion-color ]]; then
+    ZSH_AUTOSUGGEST_HIGHLIGHT_STYLE="fg=$(<"$XDG_CONFIG_HOME/zsh/autosuggestion-color")"
+fi
 for _plugin in \
     zsh-autosuggestions/zsh-autosuggestions.zsh \
     catppuccin/themes/catppuccin_mocha-zsh-syntax-highlighting.zsh \

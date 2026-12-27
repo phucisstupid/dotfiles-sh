@@ -4,13 +4,15 @@ Use a recent Hyprland with Lua configuration, the scrolling layout, and systemd 
 
 | Group | Tools |
 | --- | --- |
-| Shell | Zsh, Starship, curl, Carapace, fzf, fd, ripgrep, eza, bat, btop, Fastfetch, zoxide, direnv, mise, pay-respects |
+| Shell | Zsh, Starship, curl, tar, unzip, Carapace, fzf, fd, ripgrep, eza, bat, btop, Fastfetch, zoxide, direnv, mise, pay-respects |
 | Git and terminal | Git, GitHub CLI, git-delta, LazyGit, tmux, Ghostty, wl-clipboard |
 | Editor | Neovim, C compiler, Node.js, npm, tree-sitter CLI, lua-language-server, Marksman, Pyright, Ruff, markdown-toc, markdownlint-cli2, Prettier, shfmt, StyLua |
 | File manager | Yazi with `ya`, file, jq, 7-Zip, FFmpeg, ImageMagick, Poppler, resvg, Chafa |
 | Desktop | Helium, Hyprland, XWayland, xdg-desktop-portal-hyprland, Ashell, Vicinae, hyprpolkitagent, Hyprlock, Hypridle, Hyprsunset |
 | Services and shortcuts | D-Bus, xdg-utils, GSettings desktop schemas, brightnessctl, playerctl, grimblast, grim, slurp, libnotify, WirePlumber, PipeWire, udisks2, util-linux, udev, NetworkManager, power-profiles-daemon, UPower |
-| Appearance | Maple Mono NF, Inter, Noto Color Emoji, Catppuccin Mocha Mauve cursors, Papirus-Dark icons |
+| Appearance | Maple Mono NF, Inter, Noto Color Emoji, Papirus-Dark icons |
+
+The installer downloads Catppuccin Mocha themes, Mauve cursors and folder icons from GitHub. The folder icons use Papirus-Dark for the rest of the set.
 
 ## First session
 

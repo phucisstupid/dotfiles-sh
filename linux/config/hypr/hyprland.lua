@@ -1,3 +1,4 @@
+local colors = require("themes.catppuccin-mocha")
 local cursor = "catppuccin-mocha-mauve-cursors"
 hl.env("XCURSOR_THEME", cursor)
 hl.env("HYPRCURSOR_THEME", cursor)
@@ -14,15 +15,15 @@ hl.config({
     layout = "scrolling",
     gaps_in = 0,
     gaps_out = 0,
-    ["col.active_border"] = "rgb(cba6f7)",
-    ["col.inactive_border"] = "rgb(313244)",
+    ["col.active_border"] = colors.mauve,
+    ["col.inactive_border"] = colors.surface0,
   },
   decoration = { shadow = { enabled = false } },
   misc = {
     disable_hyprland_logo = true,
     disable_splash_rendering = true,
     focus_on_activate = true,
-    background_color = "rgb(1e1e2e)",
+    background_color = colors.base,
   },
   input = {
     kb_layout = "us",

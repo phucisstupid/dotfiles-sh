@@ -20,7 +20,7 @@ export MANPAGER="sh -c 'col -bx | bat -l man -p'"
 export STARSHIP_CONFIG="${STARSHIP_CONFIG:-$XDG_CONFIG_HOME/starship.toml}"
 export RIPGREP_CONFIG_PATH="$XDG_CONFIG_HOME/ripgrep/ripgreprc"
 export GLAMOUR_STYLE="$XDG_CONFIG_HOME/glamour/mocha.json"
-export LG_CONFIG_FILE="$XDG_CONFIG_HOME/lazygit/config.yml"
+export LG_CONFIG_FILE="$XDG_CONFIG_HOME/lazygit/config.yml,$XDG_CONFIG_HOME/lazygit/mocha.yml"
 
 export FZF_DEFAULT_OPTS_FILE="$XDG_CONFIG_HOME/fzf/mocha.rc"
 export FZF_DEFAULT_OPTS='--height 40% --layout=reverse --border=rounded --info=inline-right'

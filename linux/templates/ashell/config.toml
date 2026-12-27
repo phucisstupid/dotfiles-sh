@@ -36,13 +36,13 @@ show_brightness_percentage = true
 
 [appearance]
 font_name = "Maple Mono NF"
-primary_color = { base = "#cba6f7", text = "#1e1e2e" }
-success_color = "#a6e3a1"
-warning_color = "#f9e2af"
-danger_color = "#f38ba8"
-text_color = "#cdd6f4"
-workspace_colors = ["#cba6f7", "#89b4fa", "#fab387"]
-background_color = { base = "#1e1e2e", weak = "#313244", strong = "#45475a" }
+primary_color = { base = "#@mauve@", text = "#@base@" }
+success_color = "#@green@"
+warning_color = "#@yellow@"
+danger_color = "#@red@"
+text_color = "#@text@"
+workspace_colors = ["#@mauve@", "#@blue@", "#@peach@"]
+background_color = { base = "#@base@", weak = "#@surface0@", strong = "#@surface1@" }
 
 [appearance.bar]
 surface = "solid"
