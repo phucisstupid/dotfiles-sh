@@ -11,7 +11,7 @@ starship preset nerd-font-symbols -o "$STARSHIP_CONFIG"
 starship config palette "catppuccin_$2"
 starship config directory.truncation_length 4
 starship config directory.style 'bold lavender'
-starship config git_branch.style 'bold mauve'
+starship config git_branch.style "bold $3"
 starship config git_metrics.disabled false
 starship config battery.display '[{ threshold = 30 }]'
 starship config character.success_symbol '[❯](green)'

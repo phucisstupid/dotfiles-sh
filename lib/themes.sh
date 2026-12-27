@@ -11,9 +11,16 @@ macchiato) title=Macchiato ;;
 mocha) title=Mocha ;;
 *) exit 2 ;;
 esac
+accent=$3
+case "$accent" in ''|*[!a-z]*) exit 2 ;; esac
+grep -Fxq "$accent" "$root/lib/accents" || exit 2
+
+# Keep existing flavor-only caches as the default Mauve variant.
+selection=$flavor
+[ "$accent" = mauve ] || selection=$flavor-$accent
 cache=$root/.themes
-dir=$cache/$flavor
-if [ -L "$cache" ] || [ -L "$dir" ] || { [ -e "$cache/current" ] && [ ! -L "$cache/current" ]; }; then
+dir=$cache/$selection
+if [ -L "$cache" ] || [ -L "$cache/assets" ] || [ -L "$dir" ] || { [ -e "$cache/current" ] && [ ! -L "$cache/current" ]; }; then
 	echo 'Expected a local .themes folder and a managed current link.' >&2
 	exit 1
 fi
@@ -37,11 +44,11 @@ while read -r key url file; do
 		esac
 		continue
 	fi
-	printf 'Generate %s (%s)\n' "$file" "$flavor"
+	printf 'Generate %s (%s / %s)\n' "$file" "$flavor" "$accent"
 	pending="$pending$key $url $file
 "
 done <"$root/lib/themes.lock"
-[ "${3:-}" != --dry-run ] || exit 0
+[ "${4:-}" != --dry-run ] || exit 0
 
 download() {
 	curl -q -fsSL --proto '=https' --proto-redir '=https' --connect-timeout 10 --max-time 60 \
@@ -52,19 +59,25 @@ generate() {
 	work=$(mktemp -d "$root/.themes.XXXXXXXX")
 	trap 'rm -rf "$work"' EXIT
 
-	# Resolve URLs and checksums for one flavor. Templates share Starship's palette.
-	printf '%s' "$pending" | awk -v flavor="$flavor" -v title="$title" '
+	# Fetch the verified palette once for templates and individual accent settings.
+	printf '%s' "$pending" | awk -v flavor="$flavor" -v title="$title" -v accent="$accent" -v palette_file="$work/palette" '
 		FILENAME == ARGV[1] { hash[$2] = $1; next }
 		{
 			gsub(/@flavor@/, flavor)
 			gsub(/@Flavor@/, title)
+			gsub(/@accent@/, accent)
 		}
 		FILENAME == ARGV[2] {
-			if ($3 == "config/starship.toml") { palette = $1; source = $2 }
+			if ($3 == "config/starship.toml") {
+				palette = $1
+				source = $2
+				if (!(palette in hash)) exit 1
+				print hash[palette], source >palette_file
+			}
 			next
 		}
 		$2 == "palette" { $1 = palette; $2 = source }
-		$2 != "flavor" {
+		$1 != "-" {
 			if (!($1 in hash)) { print "Missing checksum for " $1 > "/dev/stderr"; exit 1 }
 			$1 = hash[$1]
 		}
@@ -73,14 +86,18 @@ generate() {
 
 	if grep -q ' config/starship.toml$' "$work/plan"; then
 		mkdir -p "$work/config"
-		sh "$root/lib/starship.sh" "$work/config/starship.toml" "$flavor"
+		sh "$root/lib/starship.sh" "$work/config/starship.toml" "$flavor" "$accent"
 	fi
 
 	# Download each asset once. Verify every file before using or extracting it.
-	awk '$1 != "-" && !seen[$1]++ { print $1, $2 }' "$work/plan" >"$work/downloads"
+	awk '$1 != "-" && !seen[$1]++ { print $1, $2 }' "$work/palette" "$work/plan" >"$work/downloads"
 	set --
 	while read -r hash url; do
-		set -- "$@" -o "$work/$hash" "$url"
+		if [ -f "$cache/assets/$hash" ] && [ ! -L "$cache/assets/$hash" ]; then
+			cp "$cache/assets/$hash" "$work/$hash"
+		else
+			set -- "$@" -o "$work/$hash" "$url"
+		fi
 	done <"$work/downloads"
 	# Retry the batch once. Avoid long server-requested delays on a 503 response.
 	if [ "$#" -gt 0 ] && ! download "$@"; then
@@ -102,6 +119,10 @@ generate() {
 		fi
 	done <"$work/downloads"
 
+	read -r palette_hash _url <"$work/palette"
+	color=$(awk -v accent="$accent" '$1 == accent { print substr($3, 2, 7) }' "$work/$palette_hash")
+	printf '%s\n' "$color" | grep -Eq '^#[a-fA-F0-9]{6}$' || exit 1
+
 	while read -r hash _url file; do
 		asset=$work/$hash
 		target=$work/$file
@@ -110,8 +131,12 @@ generate() {
 		config/catppuccin/flavor)
 			printf '%s\n' "$flavor" >"$target"
 			;;
+		config/catppuccin/accent)
+			printf '%s\n' "$accent" >"$target"
+			;;
 		config/tmux/catppuccin.conf)
 			printf 'set -g @catppuccin_flavor "%s"\n' "$flavor" >"$target"
+			printf 'set -g @catppuccin_window_current_number_color "%s"\n' "$color" >>"$target"
 			;;
 		config/starship.toml)
 			printf '\n' >>"$target"
@@ -136,19 +161,29 @@ generate() {
 				sed '/^syntect_theme = /d; /^files = /,$d' "$asset"
 			} >"$target"
 			;;
+		config/fzf/catppuccin.rc)
+			sed -E "s/(info|prompt):#[0-9a-fA-F]{6}/\1:$color/g" "$asset" >"$target"
+			;;
+		linux/config/hypr/themes/catppuccin.lua)
+			awk -v accent="$accent" '/^return M/ {print "M.accent = M." accent} {print}' "$asset" >"$target"
+			;;
+		linux/data/vicinae/themes/catppuccin.toml)
+			sed "s/^accent = .*/accent = \"$color\"/" "$asset" >"$target"
+			;;
 		linux/data/icons/*-cursors)
 			unzip -q "$asset" -d "${target%/*}"
-			mv "${target%/*}/catppuccin-$flavor-mauve-cursors" "$target"
+			mv "${target%/*}/catppuccin-$flavor-$accent-cursors" "$target"
 			test -s "$target/index.theme"
 			;;
 		linux/data/icons/*)
-			sh "$root/lib/papirus.sh" "$asset" "$target" "$flavor"
+			sh "$root/lib/papirus.sh" "$asset" "$target" "$flavor" "$accent"
 			;;
 		*)
 			template="$root/linux/templates/${file#linux/config/}"
 			if [ -f "$template" ]; then
-				awk 'NR == FNR {
+				awk -v accent="$accent" 'NR == FNR {
 					if ($2 == "=") colors["@" $1 "@"] = substr($3, 3, 6)
+					if ($1 == accent) colors["@accent@"] = substr($3, 3, 6)
 					next
 				}
 				{
@@ -164,6 +199,12 @@ generate() {
 		[ -d "$target" ] || [ -s "$target" ] || { echo "Empty theme: $file" >&2; exit 1; }
 	done <"$work/plan"
 
+	# Reuse verified assets when only the accent changes.
+	mkdir -p "$cache/assets"
+	while read -r hash _url; do
+		[ -e "$cache/assets/$hash" ] || mv -n "$work/$hash" "$cache/assets/$hash"
+	done <"$work/downloads"
+
 	# Keep previous files and home links intact if any dependency failed.
 	while read -r _hash _url file; do
 		mkdir -p "$dir/${file%/*}"
@@ -176,7 +217,7 @@ if [ -n "$pending" ]; then
 fi
 # Fetch Yazi's matching preview styles before activating a new selection.
 config=${XDG_CONFIG_HOME:-$HOME/.config}
-if [ "${3:-}" = --switch ] && command -v ya >/dev/null &&
+if [ "${4:-}" = --switch ] && command -v ya >/dev/null &&
 	[ "$(readlink "$config/yazi/theme.toml" 2>/dev/null || :)" = "$cache/current/config/yazi/theme.toml" ]; then
 	yazi_dir=${YAZI_CONFIG_HOME:-$config/yazi}
 	if [ ! -d "$yazi_dir/flavors/catppuccin-$flavor.yazi" ]; then
@@ -184,6 +225,6 @@ if [ "${3:-}" = --switch ] && command -v ya >/dev/null &&
 	fi
 fi
 
-if [ "$(readlink "$cache/current" 2>/dev/null || :)" != "$flavor" ]; then
-	ln -sfn "$flavor" "$cache/current"
+if [ "$(readlink "$cache/current" 2>/dev/null || :)" != "$selection" ]; then
+	ln -sfn "$selection" "$cache/current"
 fi

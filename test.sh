@@ -31,9 +31,32 @@ cd "$work/test checkout"
 expect_failure ./themes.sh unknown
 expect_failure ./themes.sh ../mocha
 expect_failure ./themes.sh latte frappe
+expect_failure ./themes.sh --accent unknown
+expect_failure ./themes.sh --accent ../red
+expect_failure ./themes.sh --accent red --accent blue
 [ "$(./themes.sh --current)" = mocha ]
+[ "$(./themes.sh --current-accent)" = mauve ]
 [ "$(./themes.sh --list | wc -l)" -eq 4 ]
-./themes.sh --dry-run --platform linux latte >/dev/null
+[ "$(./themes.sh --list-accents | wc -l)" -eq 14 ]
+# Check every variant without downloading all the cursor archives in CI.
+./themes.sh --list | awk '
+	FILENAME == ARGV[1] { if (length($1) != 64 || seen[$2]++) exit 1; next }
+	FILENAME == ARGV[2] { accent[$1] = 1; next }
+	FILENAME == ARGV[3] { if ($1 ~ /@accent@/) variant[$1] = 1; next }
+	{
+		for (pattern in variant) for (color in accent) {
+			key = pattern
+			gsub(/@flavor@/, $1, key)
+			gsub(/@accent@/, color, key)
+			if (!(key in seen)) { print "Missing checksum for " key; exit 1 }
+		}
+	}
+' lib/themes.sha256 lib/accents lib/themes.lock -
+./themes.sh --dry-run --platform linux latte --accent blue >"$work/preview"
+grep -q 'mocha / mauve -> latte / blue' "$work/preview"
+printf '\n' | ./themes.sh --accent >/dev/null
+printf 'peach\n' | ./themes.sh --accent --dry-run >"$work/preview"
+grep -q 'mocha / mauve -> mocha / peach' "$work/preview"
 [ ! -e .themes ]
 
 expect_failure ./install.sh --platform unknown
@@ -164,7 +187,7 @@ grep -q '^# local theme edit$' "$HOME/.config/eza/theme.yml"
 
 export XDG_CONFIG_HOME="$work/config dir" XDG_STATE_HOME="$work/state dir" XDG_DATA_HOME="$work/data dir"
 mkdir -p "$XDG_CONFIG_HOME/git" "$XDG_CONFIG_HOME/fzf" "$XDG_DATA_HOME/icons"
-cursor=$XDG_DATA_HOME/icons/catppuccin-mauve-cursors
+cursor=$XDG_DATA_HOME/icons/catppuccin-cursors
 ln -s /missing/cursor "$cursor"
 echo old >"$XDG_CONFIG_HOME/fzf/catppuccin.rc"
 echo original >"$XDG_CONFIG_HOME/git/config"
@@ -183,7 +206,7 @@ mv "$work/generated.toml" .themes/current/config/starship.toml
 ./install.sh --platform linux --backup >/dev/null
 [ -L "$cursor" ]
 [ -s "$cursor/index.theme" ]
-icons=$XDG_DATA_HOME/icons/Catppuccin\ Mauve
+icons=$XDG_DATA_HOME/icons/Catppuccin\ Folders
 [ -L "$icons" ]
 grep -q '^Inherits=Papirus-Dark$' "$icons/index.theme"
 [ -s "$icons/48x48/places/folder.svg" ]

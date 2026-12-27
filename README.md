@@ -37,13 +37,16 @@ Start Zsh with `zsh -l` and check your [Git identity](config/git/config). On Lin
 
 ## Change themes
 
-Run `~/dotfiles-sh/themes.sh` to open the picker, or choose `latte`, `frappe`, `macchiato` or `mocha` directly.
+The default is **Mocha with Mauve**. Run `~/dotfiles-sh/themes.sh` to pick a flavor or press `a` to choose from 14 accents. Changing one keeps the other.
 
-```sh
-~/dotfiles-sh/themes.sh latte
-```
+| To do this | Run |
+| --- | --- |
+| Open the accent picker | `~/dotfiles-sh/themes.sh --accent` |
+| Switch to Blue | `~/dotfiles-sh/themes.sh --accent blue` |
+| Switch to Latte | `~/dotfiles-sh/themes.sh latte` |
+| Restore both defaults | `~/dotfiles-sh/themes.sh mocha --accent mauve` |
 
-Each flavor keeps its own edits. Reopen your apps and shell after switching. In tmux, press `Ctrl+b` then `r`.
+Each combination keeps its own edits. Reopen your apps and shell after switching. In tmux, press `Ctrl+b` then `r`.
 
 ## Update plugins
 

@@ -10,6 +10,6 @@ if [ "$(cat "${XDG_CONFIG_HOME:-$HOME/.config}/catppuccin/flavor")" = latte ]; t
 	scheme=prefer-light
 fi
 gsettings set org.gnome.desktop.interface color-scheme "$scheme"
-gsettings set org.gnome.desktop.interface cursor-theme catppuccin-mauve-cursors
+gsettings set org.gnome.desktop.interface cursor-theme catppuccin-cursors
 gsettings set org.gnome.desktop.interface cursor-size 24
-gsettings set org.gnome.desktop.interface icon-theme 'Catppuccin Mauve'
+gsettings set org.gnome.desktop.interface icon-theme 'Catppuccin Folders'

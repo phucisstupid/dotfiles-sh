@@ -36,12 +36,12 @@ show_brightness_percentage = true
 
 [appearance]
 font_name = "Maple Mono NF"
-primary_color = { base = "#@mauve@", text = "#@base@" }
+primary_color = { base = "#@accent@", text = "#@base@" }
 success_color = "#@green@"
 warning_color = "#@yellow@"
 danger_color = "#@red@"
 text_color = "#@text@"
-workspace_colors = ["#@mauve@", "#@blue@", "#@peach@"]
+workspace_colors = ["#@accent@", "#@blue@", "#@peach@"]
 background_color = { base = "#@base@", weak = "#@surface0@", strong = "#@surface1@" }
 
 [appearance.bar]

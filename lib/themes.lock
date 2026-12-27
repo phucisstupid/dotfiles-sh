@@ -2,12 +2,12 @@ starship-@flavor@ https://raw.githubusercontent.com/catppuccin/starship/5906cc36
 bat-@flavor@ https://raw.githubusercontent.com/catppuccin/bat/6810349b28055dce54076712fc05fc68da4b8ec0/themes/Catppuccin%20@Flavor@.tmTheme config/bat/themes/Catppuccin.tmTheme
 btop-@flavor@ https://raw.githubusercontent.com/catppuccin/btop/f437574b600f1c6d932627050b15ff5153b58fa3/themes/catppuccin_@flavor@.theme config/btop/themes/catppuccin.theme
 delta https://raw.githubusercontent.com/catppuccin/delta/011516f5d14f66b771b3e716f29c77231e008c74/catppuccin.gitconfig config/git/catppuccin.gitconfig
-eza-@flavor@ https://raw.githubusercontent.com/catppuccin/eza/70f805f6cc27fa5b91750b75afb4296a0ec7fec9/themes/@flavor@/catppuccin-@flavor@-mauve.yml config/eza/theme.yml
+eza-@flavor@-@accent@ https://raw.githubusercontent.com/catppuccin/eza/70f805f6cc27fa5b91750b75afb4296a0ec7fec9/themes/@flavor@/catppuccin-@flavor@-@accent@.yml config/eza/theme.yml
 fzf-@flavor@ https://raw.githubusercontent.com/catppuccin/fzf/7508f8141286fb95249100a2b5325960320dcf32/themes/catppuccin-fzf-@flavor@.rc config/fzf/catppuccin.rc
 ghostty-@flavor@ https://raw.githubusercontent.com/catppuccin/ghostty/92b40c1137b647bdc21f999c098d19d3f59a0227/themes/catppuccin-@flavor@.conf config/ghostty/themes/catppuccin
 glamour-@flavor@ https://raw.githubusercontent.com/catppuccin/glamour/00c97fa3823d272d9d041d5d872ae6335555a776/themes/catppuccin-@flavor@.json config/glamour/catppuccin.json
-lazygit-@flavor@ https://raw.githubusercontent.com/catppuccin/lazygit/1a4b26cbc2b5be05cc5494d0d7f764120a2cf86d/themes-mergable/@flavor@/mauve.yml config/lazygit/catppuccin.yml
-yazi-@flavor@ https://raw.githubusercontent.com/catppuccin/yazi/d62802be39210ea10e54b3e3b09735c6cb9e57c1/themes/@flavor@/catppuccin-@flavor@-mauve.toml config/yazi/theme.toml
+lazygit-@flavor@-@accent@ https://raw.githubusercontent.com/catppuccin/lazygit/1a4b26cbc2b5be05cc5494d0d7f764120a2cf86d/themes-mergable/@flavor@/@accent@.yml config/lazygit/catppuccin.yml
+yazi-@flavor@-@accent@ https://raw.githubusercontent.com/catppuccin/yazi/d62802be39210ea10e54b3e3b09735c6cb9e57c1/themes/@flavor@/catppuccin-@flavor@-@accent@.toml config/yazi/theme.toml
 - palette config/zsh/autosuggestion-color
 hyprland-@flavor@ https://raw.githubusercontent.com/catppuccin/hyprland/9f03f26fc10a00e00ec6b2ac2a41e44d16297548/themes/catppuccin-@flavor@.lua linux/config/hypr/themes/catppuccin.lua
 - palette linux/config/ashell/config.toml
@@ -15,7 +15,8 @@ hyprland-@flavor@ https://raw.githubusercontent.com/catppuccin/hyprland/9f03f26f
 - palette linux/config/hypr/hyprtoolkit.conf
 vicinae-@flavor@ https://raw.githubusercontent.com/vicinaehq/vicinae/5afeea7ffcd1efb5e9eff67f0b86be2dcf02c103/extra/themes/catppuccin-@flavor@.toml linux/data/vicinae/themes/catppuccin.toml
 icon https://raw.githubusercontent.com/vicinaehq/vicinae/5afeea7ffcd1efb5e9eff67f0b86be2dcf02c103/extra/themes/icons/catppuccin.png linux/data/vicinae/themes/icons/catppuccin.png
-cursors-@flavor@ https://github.com/catppuccin/cursors/releases/download/v2.0.0/catppuccin-@flavor@-mauve-cursors.zip linux/data/icons/catppuccin-mauve-cursors
-papirus https://codeload.github.com/catppuccin/papirus-folders/tar.gz/f83671d17ea67e335b34f8028a7e6d78bca735d7 linux/data/icons/Catppuccin Mauve
+cursors-@flavor@-@accent@ https://github.com/catppuccin/cursors/releases/download/v2.0.0/catppuccin-@flavor@-@accent@-cursors.zip linux/data/icons/catppuccin-cursors
+papirus https://codeload.github.com/catppuccin/papirus-folders/tar.gz/f83671d17ea67e335b34f8028a7e6d78bca735d7 linux/data/icons/Catppuccin Folders
 - flavor config/catppuccin/flavor
+- accent config/catppuccin/accent
 - flavor config/tmux/catppuccin.conf

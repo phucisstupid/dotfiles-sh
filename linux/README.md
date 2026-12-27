@@ -12,7 +12,7 @@ Use a recent Hyprland with Lua configuration, the scrolling layout, and systemd 
 | Services and shortcuts | D-Bus, xdg-utils, GSettings desktop schemas, brightnessctl, playerctl, grimblast, grim, slurp, libnotify, WirePlumber, PipeWire, udisks2, util-linux, udev, NetworkManager, power-profiles-daemon, UPower |
 | Appearance | Maple Mono NF, Inter, Noto Color Emoji, Papirus-Dark icons |
 
-The installer downloads the chosen Catppuccin themes, Mauve cursors and folder icons from GitHub. The folder icons use Papirus-Dark for the rest of the set.
+The installer downloads the chosen Catppuccin themes with matching cursors and folder icons from GitHub. The folder icons use Papirus-Dark for the rest of the set.
 
 ## First session
 

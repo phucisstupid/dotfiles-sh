@@ -23,6 +23,7 @@ cat "$XDG_CONFIG_HOME/catppuccin/flavor" >>"$HOME/bat.log"
 EOF
 chmod +x "$work/tools/ya" "$work/tools/bat"
 export PATH="$work/tools:$PATH"
+online=$PATH
 mkdir -p "$XDG_CONFIG_HOME/yazi/flavors/catppuccin-mocha.yazi"
 original=$(readlink "$XDG_CONFIG_HOME/starship.toml")
 [ "$(./themes.sh --current)" = mocha ]
@@ -64,6 +65,44 @@ if FAIL_BAT=yes ./themes.sh --platform linux mocha >"$work/out" 2>&1; then
 fi
 [ "$(./themes.sh --current)" = latte ]
 ./themes.sh --platform linux mocha >/dev/null
+grep -q '^# local change$' "$XDG_CONFIG_HOME/starship.toml"
+grep -q '^# local theme edit$' "$XDG_CONFIG_HOME/eza/theme.yml"
+[ ! -e "$HOME/curl-called" ]
+
+# Pick Blue without changing Mocha, adding Yazi flavors or rebuilding bat.
+cp "$HOME/bat.log" "$work/bat-before"
+printf '13\n' | PATH="$online" ./themes.sh --platform linux --accent >"$work/picker"
+[ "$(./themes.sh --current)" = mocha ]
+[ "$(./themes.sh --current-accent)" = blue ]
+[ "$(cat "$XDG_CONFIG_HOME/catppuccin/accent")" = blue ]
+cmp "$HOME/bat.log" "$work/bat-before"
+grep -Fq 'style = "bold blue"' "$XDG_CONFIG_HOME/starship.toml"
+grep -Fq 'window_current_number_color "#89b4fa"' "$XDG_CONFIG_HOME/tmux/catppuccin.conf"
+grep -Fq 'prompt:#89b4fa' "$XDG_CONFIG_HOME/fzf/catppuccin.rc"
+grep -Fq 'outer_color = rgb(89b4fa)' "$XDG_CONFIG_HOME/hypr/hyprlock.conf"
+grep -Fq 'Blue' "$XDG_DATA_HOME/icons/catppuccin-cursors/index.theme"
+grep -Fiq '#89b4fa' "$XDG_DATA_HOME/icons/Catppuccin Folders/48x48/places/folder.svg"
+echo '# blue edit' >>"$XDG_CONFIG_HOME/starship.toml"
+[ -z "$(./install.sh --platform linux)" ]
+[ "$(./themes.sh --current-accent)" = blue ]
+
+# A failed flavor switch restores both settings. Retry using the cached files.
+if FAIL_BAT=yes PATH="$online" ./themes.sh --platform linux latte >"$work/out" 2>&1; then
+	exit 1
+fi
+grep -q 'Restored mocha / blue' "$work/out"
+[ "$(./themes.sh --current)" = mocha ]
+[ "$(./themes.sh --current-accent)" = blue ]
+./themes.sh --platform linux latte >/dev/null
+[ "$(./themes.sh --current)" = latte ]
+[ "$(./themes.sh --current-accent)" = blue ]
+grep -Fq 'outer_color = rgb(1e66f5)' "$XDG_CONFIG_HOME/hypr/hyprlock.conf"
+./themes.sh --platform linux --accent mauve >/dev/null
+[ "$(./themes.sh --current)" = latte ]
+[ "$(./themes.sh --current-accent)" = mauve ]
+./themes.sh --platform linux mocha --accent blue >/dev/null
+grep -q '^# blue edit$' "$XDG_CONFIG_HOME/starship.toml"
+./themes.sh --platform linux --accent mauve >/dev/null
 grep -q '^# local change$' "$XDG_CONFIG_HOME/starship.toml"
 grep -q '^# local theme edit$' "$XDG_CONFIG_HOME/eza/theme.yml"
 [ ! -e "$HOME/curl-called" ]

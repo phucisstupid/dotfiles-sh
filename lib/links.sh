@@ -218,6 +218,10 @@ walk_themes() {
 		key=linux/config/hypr/themes/catppuccin-mocha.lua
 		generated="$generated$key|"
 		uninstall_file "$root/$key" "$config/hypr/themes/catppuccin-mocha.lua"
+		for name in icons/catppuccin-mauve-cursors 'icons/Catppuccin Mauve'; do
+			key=linux/data/$name
+			uninstall_file "$root/.themes/current/$key" "$data/$name"
+		done
 		for name in vicinae/themes/catppuccin-mocha.toml icons/catppuccin-mocha-mauve-cursors 'icons/Catppuccin Mocha Mauve'; do
 			key=linux/data/$name
 			uninstall_file "$root/$key" "$data/$name"
@@ -254,10 +258,11 @@ walk_links
 [ "$conflicts" = 0 ] || fail 'No changes made. Move conflicts aside or use --backup.'
 if [ "$action" = install ]; then
 	flavor=$(sh "$root/themes.sh" --current)
+	accent=$(sh "$root/themes.sh" --current-accent)
 	if $dry_run; then
-		sh "$root/lib/themes.sh" "$platform" "$flavor" --dry-run
+		sh "$root/lib/themes.sh" "$platform" "$flavor" "$accent" --dry-run
 	else
-		sh "$root/lib/themes.sh" "$platform" "$flavor"
+		sh "$root/lib/themes.sh" "$platform" "$flavor" "$accent"
 	fi
 fi
 if ! $dry_run; then
