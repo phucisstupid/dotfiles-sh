@@ -7,7 +7,10 @@ export HOME="$work/test home" XDG_DATA_HOME="$work/data dir" XDG_STATE_HOME="$wo
 export GIT_CONFIG_GLOBAL="$work/gitconfig" GIT_CONFIG_NOSYSTEM=1 GIT_ALLOW_PROTOCOL=file
 unset XDG_CONFIG_HOME XDG_CACHE_HOME ZDOTDIR
 mkdir -p "$HOME"
-./install.sh >/dev/null
+# Only the shell links are needed here. Keep the plugin checks offline.
+mkdir -p "$HOME/.local/bin"
+ln -s "$(pwd -P)/zsh/.zshenv" "$HOME/.zshenv"
+ln -s "$(pwd -P)/zsh/.zshrc" "$HOME/.zshrc"
 
 upstream=$work/upstream
 plugins=$XDG_DATA_HOME/zsh/plugins

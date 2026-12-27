@@ -35,7 +35,9 @@ For Linux packages, Hyprland session setup and optional system settings, see [li
 
 ## Starship
 
-On first install, `lib/starship.sh` builds `config/starship.toml` from the `nerd-font-symbols` preset, applies the prompt settings and adds the palette from `starship/mocha.toml`. Git ignores this generated file. Keep its link and backup path stable. Run `./install.sh` once after upgrading from the static config. To regenerate later, move the generated file aside first to preserve local edits.
+On first install, `lib/starship.sh` builds `config/starship.toml` from the `nerd-font-symbols` preset and applies the custom prompt settings. It uses `curl` to fetch [Catppuccin Mocha](https://github.com/catppuccin/starship/blob/main/themes/mocha.toml) and verifies the SHA-256 checksum before appending the palette. When updating the palette, review the upstream file and update both the commit and checksum in the script.
+
+Git ignores the generated config. Keep its link and backup path stable. Run `./install.sh` once after upgrading from the static config. Later installs reuse the file offline. To regenerate it, move `config/starship.toml` aside first to preserve local edits, then rerun `./install.sh`.
 
 ## Shell
 
@@ -55,7 +57,7 @@ In Zsh, `s` picks a session, `y` opens Yazi and `lg` opens LazyGit. In tmux, pre
 
 ## Verification
 
-Run `./test.sh` from the repo root. It uses a temporary home for both platforms and covers conflict handling, repeated installs, backup restoration and files replaced after installation. Zsh and Starship are required. Install Lua and tmux to exercise their config checks.
+Run `./test.sh` from the repo root. It uses a temporary home for both platforms and covers conflict handling, repeated installs, backup restoration and files replaced after installation. The tests need Zsh, Starship and `curl` with access to GitHub for one palette download. Install Lua and tmux to exercise their config checks.
 
 [CI](.github/workflows/check.yml) runs the tests on macOS and Ubuntu. To reproduce the Ubuntu lint step, run
 

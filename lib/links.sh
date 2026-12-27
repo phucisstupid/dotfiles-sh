@@ -199,7 +199,7 @@ if [ "$action" = install ]; then
 		fail "Expected a regular Starship config: $starship_file"
 	fi
 	if [ ! -f "$starship_file" ]; then
-		printf 'Generate %s from the Starship nerd-font-symbols preset\n' "$starship_file"
+		printf 'Generate %s with Starship nerd-font-symbols and Catppuccin Mocha from GitHub\n' "$starship_file"
 	fi
 fi
 

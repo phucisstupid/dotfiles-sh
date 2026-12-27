@@ -25,7 +25,7 @@ expect_failure() {
 
 # Generate only in a disposable checkout, even if the real one has a local preset.
 mkdir "$work/test checkout"
-cp -R bin config helium lib linux macos starship tests zsh ./*.sh "$work/test checkout/"
+cp -R bin config helium lib linux macos tests zsh ./*.sh "$work/test checkout/"
 cd "$work/test checkout"
 rm -f config/starship.toml
 
@@ -33,7 +33,16 @@ expect_failure ./install.sh --platform unknown
 expect_failure ./uninstall.sh --backup
 expect_failure ./install.sh --restore missing
 expect_failure ./uninstall.sh --restore missing
-./install.sh --platform macos --dry-run >"$work/plan"
+# Dry runs and repeated installs must work without network access.
+mkdir "$work/offline"
+cat >"$work/offline/curl" <<'EOF'
+#!/bin/sh
+touch "$HOME/curl-called"
+exit 1
+EOF
+chmod +x "$work/offline/curl"
+PATH="$work/offline:$PATH" ./install.sh --platform macos --dry-run >"$work/plan"
+[ ! -e "$HOME/curl-called" ]
 [ ! -e "$HOME/.config" ]
 [ ! -L "$HOME/.zshenv" ]
 [ ! -L "$HOME/.zshrc" ]
@@ -47,6 +56,24 @@ expect_failure env PATH="$work/fail:$PATH" ./install.sh --platform macos
 [ ! -e config/starship.toml ]
 [ ! -e "$HOME/.config" ]
 [ ! -L "$HOME/.zshrc" ]
+
+# Never back up a working prompt or publish a partial one on download failure.
+mkdir "$HOME/.config"
+echo '# original' >"$HOME/.config/starship.toml"
+expect_failure env PATH="$work/offline:$PATH" ./install.sh --platform macos --backup
+grep -q 'Could not download' "$work/output"
+rm "$HOME/curl-called"
+printf '%s\n' '#!/bin/sh' 'echo incomplete' >"$work/fail/curl"
+chmod +x "$work/fail/curl"
+rm "$work/fail/starship"
+expect_failure env PATH="$work/fail:$PATH" ./install.sh --platform macos --backup
+grep -q 'Unexpected checksum' "$work/output"
+[ "$(cat "$HOME/.config/starship.toml")" = '# original' ]
+[ ! -e "$HOME/.local/state/dotfiles-sh" ]
+[ ! -e config/starship.toml ]
+[ ! -L "$HOME/.zshrc" ]
+rm "$HOME/.config/starship.toml"
+
 ./install.sh --platform macos >"$work/links"
 cmp "$work/plan" "$work/links"
 [ -L "$HOME/.config/starship.toml" ]
@@ -56,7 +83,9 @@ for file in "$work/preset.toml" "$HOME/.config/starship.toml"; do
 done
 cmp "$work/preset.toml.icons" "$work/starship.toml.icons"
 STARSHIP_CONFIG="$HOME/.config/starship.toml" starship print-config palette git_branch.style directory.style \
-	directory.truncation_length git_metrics.disabled battery.display character.vimcmd_symbol >"$work/prompt"
+	directory.truncation_length git_metrics.disabled battery.display character.vimcmd_symbol \
+	palettes.catppuccin_mocha.mauve >"$work/prompt"
+grep -Fq 'mauve = "#cba6f7"' "$work/prompt"
 grep -Fq 'palette = "catppuccin_mocha"' "$work/prompt"
 grep -Fq 'style = "bold mauve"' "$work/prompt"
 grep -Fq 'style = "bold lavender"' "$work/prompt"
@@ -79,7 +108,8 @@ EOF
 [ -f "$HOME/.config/aerospace/aerospace.toml" ]
 [ ! -d "$HOME/.config/hypr" ]
 [ "$(find "$HOME/Library" -name '*.json' | wc -l)" -eq 4 ]
-[ -z "$(./install.sh --platform macos)" ]
+[ -z "$(PATH="$work/offline:$PATH" ./install.sh --platform macos)" ]
+[ ! -e "$HOME/curl-called" ]
 grep -q '^# local change$' "$HOME/.config/starship.toml"
 [ -n "$(./uninstall.sh --platform macos --dry-run)" ]
 [ -f "$HOME/.config/ghostty/config" ]
@@ -93,7 +123,7 @@ export XDG_CONFIG_HOME="$work/config dir" XDG_STATE_HOME="$work/state dir"
 mkdir -p "$XDG_CONFIG_HOME/git"
 echo original >"$XDG_CONFIG_HOME/git/config"
 echo '# original' >"$XDG_CONFIG_HOME/starship.toml"
-rm config/starship.toml
+mv config/starship.toml "$work/generated.toml"
 ln -s /missing/target "$HOME/.zshrc"
 expect_failure ./install.sh --platform linux
 [ ! -e config/starship.toml ]
@@ -103,6 +133,7 @@ expect_failure ./install.sh --platform linux
 ./install.sh --platform linux --backup --dry-run >"$work/plan"
 [ ! -e "$XDG_STATE_HOME" ]
 [ "$(cat "$XDG_CONFIG_HOME/git/config")" = original ]
+mv "$work/generated.toml" config/starship.toml
 ./install.sh --platform linux --backup >/dev/null
 set -- "$XDG_STATE_HOME/dotfiles-sh"/backup.*
 [ "$#" -eq 1 ]
@@ -156,7 +187,7 @@ grep -q '^Restore ' "$work/plan"
 [ -L "$XDG_CONFIG_HOME/git/config" ]
 [ -L "$1/zsh/.zshrc" ]
 # Old links and backups still work if the generated target has disappeared.
-rm config/starship.toml
+mv config/starship.toml "$work/generated.toml"
 ./uninstall.sh --platform linux --restore "$1" >/dev/null
 [ ! -L "$XDG_CONFIG_HOME/starship.toml" ]
 [ "$(cat "$XDG_CONFIG_HOME/starship.toml")" = '# original' ]
@@ -166,6 +197,7 @@ rm config/starship.toml
 [ -z "$(./uninstall.sh --platform linux)" ]
 
 # Unlink must leave a replacement file and an unrelated symlink alone.
+mv "$work/generated.toml" config/starship.toml
 ./install.sh --platform linux --backup >/dev/null
 set -- "$XDG_STATE_HOME/dotfiles-sh"/backup.*/config/git/config
 second_backup=${1%/config/git/config}
