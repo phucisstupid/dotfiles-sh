@@ -43,6 +43,11 @@ while read -r key url file; do
 done <"$root/lib/themes.lock"
 [ "${3:-}" != --dry-run ] || exit 0
 
+download() {
+	curl -q -fsSL --proto '=https' --proto-redir '=https' --connect-timeout 10 --max-time 60 \
+		--parallel --parallel-max 5 --fail-early "$@"
+}
+
 generate() {
 	work=$(mktemp -d "$root/.themes.XXXXXXXX")
 	trap 'rm -rf "$work"' EXIT
@@ -77,10 +82,13 @@ generate() {
 	while read -r hash url; do
 		set -- "$@" -o "$work/$hash" "$url"
 	done <"$work/downloads"
-	if [ "$#" -gt 0 ] && ! curl -q -fsSL --proto '=https' --proto-redir '=https' --retry 2 --max-time 120 \
-		--parallel --parallel-max 5 --fail-early "$@"; then
-		echo 'Could not download themes from GitHub. Check your connection and rerun install.sh.' >&2
-		exit 1
+	# Retry the batch once. Avoid long server-requested delays on a 503 response.
+	if [ "$#" -gt 0 ] && ! download "$@"; then
+		sleep 2
+		if ! download "$@"; then
+			echo 'Could not download themes from GitHub. Check your connection and retry the same command.' >&2
+			exit 1
+		fi
 	fi
 	while read -r hash url; do
 		if command -v sha256sum >/dev/null; then

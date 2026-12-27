@@ -29,7 +29,8 @@ original=$(readlink "$XDG_CONFIG_HOME/starship.toml")
 if PATH="$work/offline:$PATH" ./themes.sh --platform linux frappe >"$work/out" 2>&1; then
 	exit 1
 fi
-grep -q 'Could not download' "$work/out"
+grep -q 'Could not download.*retry the same command' "$work/out"
+[ "$(wc -l <"$HOME/curl-called")" -eq 2 ]
 [ "$(./themes.sh --current)" = mocha ]
 [ ! -e .themes/frappe ]
 rm "$HOME/curl-called"

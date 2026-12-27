@@ -45,8 +45,8 @@ expect_failure ./uninstall.sh --restore missing
 mkdir "$work/offline"
 cat >"$work/offline/curl" <<'EOF'
 #!/bin/sh
-touch "$HOME/curl-called"
-exit 1
+echo attempt >>"$HOME/curl-called"
+exit 22
 EOF
 chmod +x "$work/offline/curl"
 PATH="$work/offline:$PATH" ./install.sh --platform macos --dry-run >"$work/plan"
