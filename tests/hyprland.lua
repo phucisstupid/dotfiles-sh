@@ -17,6 +17,9 @@ hl = {
   config = function(c)
     assert(c.input.kb_variant == "colemak_dh")
     assert(c.general.layout == "scrolling")
+    assert(c.general["col.active_border"] == "rgb(cba6f7)")
+    assert(c.general["col.inactive_border"] == "rgb(313244)")
+    assert(c.misc.background_color == "rgb(1e1e2e)")
   end,
   window_rule = function() end,
   bind = function(key, fn)
@@ -33,8 +36,9 @@ hl = {
   get_workspace_windows = function(ws) return ws.id == 5 and {} or windows end,
 }
 
-package.path = "linux/config/hypr/?.lua;" .. package.path
-dofile("linux/config/hypr/hyprland.lua")
+local hypr = assert(os.getenv("XDG_CONFIG_HOME")) .. "/hypr/"
+package.path = hypr .. "?.lua;" .. package.path
+dofile(hypr .. "hyprland.lua")
 local count = 0
 for _ in pairs(bindings) do count = count + 1 end
 assert(count == 85, count)

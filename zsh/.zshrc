@@ -58,7 +58,6 @@ if (( $+commands[starship] )) && [[ $TERM != (dumb|linux) ]]; then
 fi
 (( $+commands[pay-respects] )) && eval "$(pay-respects zsh --alias)"
 (( $+commands[mise] )) && eval "$(mise activate zsh)"
-(( $+commands[carapace] )) && eval "$(carapace _carapace zsh)"
 (( $+commands[direnv] )) && eval "$(direnv hook zsh)"
 (( $+_comps[yazi] )) && compdef y=yazi
 (( $+_comps[lazygit] )) && compdef lg=lazygit
@@ -68,14 +67,22 @@ _zsh_plugins="$XDG_DATA_HOME/zsh/plugins"
 if [[ -t 0 && -r $_zsh_plugins/fzf-tab/fzf-tab.plugin.zsh ]] && (( $+commands[fzf] )); then
     source "$_zsh_plugins/fzf-tab/fzf-tab.plugin.zsh"
 fi
-ZSH_AUTOSUGGEST_HIGHLIGHT_STYLE='fg=#6c7086'
+if [[ -r $XDG_CONFIG_HOME/zsh/autosuggestion-color ]]; then
+    ZSH_AUTOSUGGEST_HIGHLIGHT_STYLE="fg=$(<"$XDG_CONFIG_HOME/zsh/autosuggestion-color")"
+fi
+_flavor=mocha
+if [[ -r $XDG_CONFIG_HOME/catppuccin/flavor ]]; then
+    _flavor=$(<"$XDG_CONFIG_HOME/catppuccin/flavor")
+    [[ $_flavor == (latte|frappe|macchiato|mocha) ]] || _flavor=mocha
+fi
 for _plugin in \
     zsh-autosuggestions/zsh-autosuggestions.zsh \
-    catppuccin/themes/catppuccin_mocha-zsh-syntax-highlighting.zsh \
+    "catppuccin/themes/catppuccin_${_flavor}-zsh-syntax-highlighting.zsh" \
     zsh-syntax-highlighting/zsh-syntax-highlighting.zsh
 do
     [[ ! -r $_zsh_plugins/$_plugin ]] || source "$_zsh_plugins/$_plugin"
 done
+unset _flavor
 
 # Check weekly after loading the plugins. A failed attempt backs off for a day.
 () {

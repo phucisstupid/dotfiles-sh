@@ -8,7 +8,10 @@ export XDG_DATA_HOME="$work/data dir" XDG_STATE_HOME="$work/state dir"
 export GIT_CONFIG_GLOBAL="$work/gitconfig" GIT_CONFIG_NOSYSTEM=1 GIT_ALLOW_PROTOCOL=file
 unset YAZI_CONFIG_HOME XDG_CACHE_HOME ZDOTDIR
 mkdir -p "$HOME"
-./install.sh >/dev/null
+# Only the shell links are needed here. Keep the plugin checks offline.
+mkdir -p "$HOME/.local/bin"
+ln -s "$(pwd -P)/zsh/.zshenv" "$HOME/.zshenv"
+ln -s "$(pwd -P)/zsh/.zshrc" "$HOME/.zshrc"
 
 upstream=$work/upstream
 plugins=$XDG_DATA_HOME/zsh/plugins
@@ -58,15 +61,16 @@ for name in git mount toggle-pane smart-enter lazygit unrelated; do
 	mkdir -p "$yazi_dir/plugins/$name.yazi"
 done
 ln -s "$work" "$yazi_dir/plugins/chmod.yazi"
-mkdir -p "$yazi_dir/flavors/catppuccin-mocha.yazi"
+flavor=$(./themes.sh --current)
+mkdir -p "$yazi_dir/flavors/catppuccin-$flavor.yazi"
 touch "$yazi_dir/package.toml"
-cat >"$work/expected" <<'EOF'
+cat >"$work/expected" <<EOF
 yazi-rs/plugins:git
 yazi-rs/plugins:mount
 yazi-rs/plugins:toggle-pane
 yazi-rs/plugins:smart-enter
 Lil-Dank/lazygit
-yazi-rs/flavors:catppuccin-mocha
+yazi-rs/flavors:catppuccin-$flavor
 EOF
 
 # Loading the installed config should start one background update.

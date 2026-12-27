@@ -4,13 +4,15 @@ Use a recent Hyprland with Lua configuration, the scrolling layout, and systemd 
 
 | Group | Tools |
 | --- | --- |
-| Shell | Zsh, Starship, Carapace, fzf, fd, ripgrep, eza, bat, btop, Fastfetch, zoxide, direnv, mise, pay-respects |
+| Shell | Zsh, Starship, curl, tar, unzip, fzf, fd, ripgrep, eza, bat, btop, Fastfetch, zoxide, direnv, mise, pay-respects |
 | Git and terminal | Git, GitHub CLI, git-delta, LazyGit, tmux, Ghostty, wl-clipboard |
 | Editor | Neovim, C compiler, Node.js, npm, tree-sitter CLI, lua-language-server, Marksman, Pyright, Ruff, markdown-toc, markdownlint-cli2, Prettier, shfmt, StyLua |
 | File manager | Yazi with `ya`, file, jq, 7-Zip, FFmpeg, ImageMagick, Poppler, resvg, Chafa |
 | Desktop | Helium, Hyprland, XWayland, xdg-desktop-portal-hyprland, Ashell, Vicinae, hyprpolkitagent, Hyprlock, Hypridle, Hyprsunset |
 | Services and shortcuts | D-Bus, xdg-utils, GSettings desktop schemas, brightnessctl, playerctl, grimblast, grim, slurp, libnotify, WirePlumber, PipeWire, udisks2, util-linux, udev, NetworkManager, power-profiles-daemon, UPower |
-| Appearance | Maple Mono NF, Inter, Noto Color Emoji, Catppuccin Mocha Mauve cursors, Papirus-Dark icons |
+| Appearance | Maple Mono NF, Inter, Noto Color Emoji, Papirus-Dark icons |
+
+The installer downloads the chosen Catppuccin themes with matching cursors and folder icons from GitHub. The folder icons use Papirus-Dark for the rest of the set.
 
 ## First session
 
@@ -34,7 +36,7 @@ systemctl --user --no-pager status dotfiles-sh-hyprland.target
 hyprctl configerrors
 ```
 
-The session starts Ashell, Vicinae and the removable-media automounter. To make Helium the default browser and apply the dark theme, icons and cursor, run the following command inside Hyprland. If your package uses a different desktop filename, set `HELIUM_DESKTOP` first. The keyboard shortcut needs `helium` on `PATH`.
+The session starts Ashell, Vicinae and the removable-media automounter. To make Helium the default browser and apply the light or dark preference, icons and cursor, run the following command inside Hyprland. If your package uses a different desktop filename, set `HELIUM_DESKTOP` first. The keyboard shortcut needs `helium` on `PATH`.
 
 ```sh
 "$HOME/dotfiles-sh/linux/defaults.sh"

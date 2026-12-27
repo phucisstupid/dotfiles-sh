@@ -21,8 +21,9 @@ root=$(CDPATH='' cd -- "$(dirname "$0")/.." && pwd -P)
 config=${XDG_CONFIG_HOME:-$HOME/.config}
 state=${XDG_STATE_HOME:-$HOME/.local/state}
 bin=$HOME/.local/bin
+data=${XDG_DATA_HOME:-$HOME/.local/share}
 
-for dir in "$HOME" "$config" "$state"; do
+for dir in "$HOME" "$config" "$state" "$data"; do
 	case "$dir" in
 	/?*) ;;
 	*) fail "Expected an absolute directory path: $dir" ;;
@@ -95,6 +96,15 @@ install_file() {
 	src=$1
 	dest=$2
 	if our_link "$src" "$dest"; then return; fi
+	# Upgrade links from the original checkout layout without backing up our own links.
+	if [ "$src" != "$root/$key" ] && our_link "$root/$key" "$dest"; then
+		if [ "$phase" = apply ]; then
+			ln -sfn "$src" "$dest"
+		else
+			printf 'Relink %s -> %s\n' "$dest" "$src"
+		fi
+		return
+	fi
 
 	if exists "$dest"; then
 		if [ -d "$dest" ] && [ ! -L "$dest" ]; then
@@ -113,7 +123,7 @@ install_file() {
 				printf '%s\n' "$platform" >"$backup_dir/platform"
 				printf 'Backups saved under %s\n' "$backup_dir"
 			fi
-			saved=$backup_dir/${src#"$root"/}
+			saved=$backup_dir/$key
 			mkdir -p "${saved%/*}"
 			mv "$dest" "$saved"
 		else
@@ -131,8 +141,8 @@ install_file() {
 uninstall_file() {
 	src=$1
 	dest=$2
-	saved=$restore/${src#"$root"/}
-	if our_link "$src" "$dest"; then
+	saved=$restore/$key
+	if our_link "$src" "$dest" || our_link "$root/$key" "$dest"; then
 		if [ "$phase" = apply ]; then
 			rm "$dest"
 		else
@@ -159,6 +169,8 @@ uninstall_file() {
 }
 
 link_file() {
+	key=${1#"$root"/}
+	key=${key#.themes/current/}
 	if [ "$action" = install ]; then
 		install_file "$1" "$2"
 	else
@@ -166,12 +178,62 @@ link_file() {
 	fi
 }
 
+check_dir() {
+	if [ -L "$1" ] || { [ -e "$1" ] && [ ! -d "$1" ]; }; then
+		fail "Expected a real directory: $1"
+	fi
+}
+
+# Missing themes may have entire parent directories absent from the checkout.
+check_parents() {
+	check_dir "$1"
+	case "$2" in
+	*/*) check_parents "$1/${2%%/*}" "${2#*/}" ;;
+	esac
+}
+
+walk_themes() {
+	generated='|'
+	while read -r _key _url file; do
+		case "$file" in
+		config/*) base=$config; name=${file#config/} ;;
+		"$platform"/config/*) base=$config; name=${file#*/config/} ;;
+		"$platform"/data/*) base=$data; name=${file#*/data/} ;;
+		*) continue ;;
+		esac
+		generated="$generated$file|"
+		check_parents "$base" "$name"
+		link_file "$root/.themes/current/$file" "$base/$name"
+	done <"$root/lib/themes.lock"
+
+	# Retire flavor-specific names without touching unrelated files or old backups.
+	for name in btop/themes/catppuccin_mocha.theme fzf/mocha.rc ghostty/themes/catppuccin-mocha \
+		glamour/mocha.json lazygit/mocha.yml 'bat/themes/Catppuccin Mocha.tmTheme'; do
+		key=config/$name
+		generated="$generated$key|"
+		check_parents "$config" "$name"
+		uninstall_file "$root/$key" "$config/$name"
+	done
+	if [ "$platform" = linux ]; then
+		key=linux/config/hypr/themes/catppuccin-mocha.lua
+		generated="$generated$key|"
+		uninstall_file "$root/$key" "$config/hypr/themes/catppuccin-mocha.lua"
+		for name in icons/catppuccin-mauve-cursors 'icons/Catppuccin Mauve'; do
+			key=linux/data/$name
+			uninstall_file "$root/.themes/current/$key" "$data/$name"
+		done
+		for name in vicinae/themes/catppuccin-mocha.toml icons/catppuccin-mocha-mauve-cursors 'icons/Catppuccin Mocha Mauve'; do
+			key=linux/data/$name
+			uninstall_file "$root/$key" "$data/$name"
+		done
+	fi
+}
+
 # Link files individually so programs can still keep local state alongside them.
 walk_tree() {
-	if [ -L "$2" ] || { [ -e "$2" ] && [ ! -d "$2" ]; }; then
-		fail "Expected a real directory: $2"
-	fi
+	check_dir "$2"
 	for entry in "$1"/*; do
+		case "$generated" in *"|${entry#"$root"/}|"*) continue ;; esac
 		if [ -d "$entry" ]; then
 			walk_tree "$entry" "$2/${entry##*/}"
 		elif [ -f "$entry" ]; then
@@ -183,6 +245,7 @@ walk_tree() {
 walk_links() {
 	link_file "$root/zsh/.zshenv" "$HOME/.zshenv"
 	link_file "$root/zsh/.zshrc" "$HOME/.zshrc"
+	walk_themes
 	walk_tree "$root/config" "$config"
 	walk_tree "$root/$platform/config" "$config"
 	walk_tree "$root/bin" "$bin"
@@ -193,6 +256,15 @@ walk_links() {
 phase=check
 walk_links
 [ "$conflicts" = 0 ] || fail 'No changes made. Move conflicts aside or use --backup.'
+if [ "$action" = install ]; then
+	flavor=$(sh "$root/themes.sh" --current)
+	accent=$(sh "$root/themes.sh" --current-accent)
+	if $dry_run; then
+		sh "$root/lib/themes.sh" "$platform" "$flavor" "$accent" --dry-run
+	else
+		sh "$root/lib/themes.sh" "$platform" "$flavor" "$accent"
+	fi
+fi
 if ! $dry_run; then
 	phase=apply
 	walk_links

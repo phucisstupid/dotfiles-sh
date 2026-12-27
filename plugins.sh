@@ -55,7 +55,8 @@ yazi_packages() {
 		"$1" "yazi-rs/plugins:$name" "$yazi_dir/plugins/$name.yazi"
 	done
 	"$1" Lil-Dank/lazygit "$yazi_dir/plugins/lazygit.yazi"
-	"$1" yazi-rs/flavors:catppuccin-mocha "$yazi_dir/flavors/catppuccin-mocha.yazi"
+	flavor=$(sh "$(dirname "$0")/themes.sh" --current)
+	"$1" "yazi-rs/flavors:catppuccin-$flavor" "$yazi_dir/flavors/catppuccin-$flavor.yazi"
 }
 
 add_package() {

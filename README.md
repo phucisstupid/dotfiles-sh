@@ -24,7 +24,7 @@ Preview the backups and links without changing any files.
 ~/dotfiles-sh/install.sh --dry-run --backup
 ```
 
-`install.sh` backs up conflicting files and links your configs. **Save the backup path.**
+`install.sh` downloads Catppuccin Mocha from GitHub, backs up conflicting files and links your configs. **Save the backup path.**
 
 `plugins.sh` saves old Yazi links separately, installs missing plugins and rebuilds bat’s cache.
 
@@ -34,6 +34,19 @@ Preview the backups and links without changing any files.
 ```
 
 Start Zsh with `zsh -l` and check your [Git identity](config/git/config). On Linux, finish the [Hyprland setup](linux/README.md#first-session).
+
+## Change themes
+
+The default is **Mocha with Mauve**. Run `~/dotfiles-sh/themes.sh` to pick a flavor or press `a` to choose from 14 accents. Changing one keeps the other.
+
+| To do this | Run |
+| --- | --- |
+| Open the accent picker | `~/dotfiles-sh/themes.sh --accent` |
+| Switch to Blue | `~/dotfiles-sh/themes.sh --accent blue` |
+| Switch to Latte | `~/dotfiles-sh/themes.sh latte` |
+| Restore both defaults | `~/dotfiles-sh/themes.sh mocha --accent mauve` |
+
+Each combination keeps its own edits. Reopen your apps and shell after switching. In tmux, press `Ctrl+b` then `r`.
 
 ## Update plugins
 

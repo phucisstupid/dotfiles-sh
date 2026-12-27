@@ -1,6 +1,6 @@
 # Repository guidelines
 
-Keep the root README focused on installation, plugin updates and removal. Put maintenance and migration notes here. Use POSIX `sh` for the setup scripts and keep them independent of Nix and GNU Stow.
+Keep the root README focused on installation, theme selection, plugin updates and removal. Put maintenance and migration notes here. Use POSIX `sh` for the setup scripts and keep them independent of Nix and GNU Stow.
 
 ## Where changes belong
 
@@ -33,6 +33,16 @@ Review optional macOS scripts before running them.
 
 For Linux packages, Hyprland session setup and optional system settings, see [linux/README.md](linux/README.md). Log out of Hyprland before uninstalling and run `systemctl --user daemon-reload` afterwards.
 
+## Themes
+
+Run `./install.sh` once after upgrading. New checkouts use Mocha and Mauve. `./themes.sh` opens the main picker and `./themes.sh --accent` opens the accent picker. Keep `--current` and `--list` flavor-only for scripts. Use `--current-accent` and `--list-accents` for colors. Preview both with `./themes.sh --dry-run latte --accent blue`. Both setup scripts support `--platform macos` and `--platform linux`.
+
+The installer links generated files through `.themes/current`. Each checkout remembers its selection. Mauve uses the existing `.themes/<flavor>/` directory. Other accents use `.themes/<flavor>-<accent>/`. Switching back restores local edits. To regenerate one file, move it out of the selected directory and rerun the switcher. Raw downloads in `.themes/assets/` are verified again before reuse. Access to GitHub is needed for uncached assets and missing Yazi packages. Dry runs and uninstall stay offline.
+
+- `lib/themes.lock` maps assets to pinned GitHub URLs and output paths. Update `lib/themes.sha256` when changing revisions. Check all four flavors and the colors in `lib/accents` for eza, LazyGit, Yazi and cursors. `lib/themes.sh` verifies downloads before extracting them or changing the selection.
+- Starship combines its Nerd Font preset and the settings in `lib/starship.sh` with the chosen palette. Zsh, Neovim and tmux use their installed plugins. Git includes the selected Delta section. LazyGit reads two files through `LG_CONFIG_FILE`. Only flavor changes add missing Yazi flavors with `ya` and rebuild bat’s cache. Accent changes use the matching GitHub variants and palette colors. Apps that only support flavors keep their current theme.
+- On Linux, edit `linux/templates/` to change Ashell, Hyprlock and Hyprtoolkit. Hyprland imports the downloaded Lua theme. Vicinae, cursors and Papirus folders use `${XDG_DATA_HOME:-$HOME/.local/share}`. Rerun the optional Linux defaults script if desktop preferences still refer to the old Mauve icon and cursor names.
+
 ## Shell
 
 `zsh/.zshenv` sets paths and environment variables for all Zsh invocations. Keep completion, plugins and key bindings in `zsh/.zshrc`. The installer links both files directly into `$HOME`. Keep plugin downloads in `plugins.sh` and load them from `$XDG_DATA_HOME/zsh/plugins`. Load fzf-tab after compinit and before autosuggestions. Load syntax highlighting last.
@@ -43,7 +53,7 @@ Before upgrading an existing shell installation, run `./uninstall.sh` from the o
 
 Interactive Zsh runs `./plugins.sh --update` in the background after loading plugins. A file lock prevents parallel automatic checks. Keep the seven-day interval, 24-hour failure retry, `DOTFILES_ZSH_AUTO_UPDATE=0` opt-out and `$XDG_STATE_HOME/zsh/plugins.log` shared across all three apps. The manual flags `--update-zsh`, `--update-tmux` and `--update-yazi` bypass the timer and select one group.
 
-Use the same plugin lists for installation and updates. Only fast-forward clean Zsh and tmux clones on the original default branch with the expected origin. Update installed Yazi packages, including the Mocha flavor, by ID with `ya pkg upgrade`. Honor `YAZI_CONFIG_HOME` and skip symlinks. Avoid `--discard` and bulk upgrades. Continue after individual failures and return a nonzero status so the scheduler retries. Run `sh tests/plugins.sh` to test with local Git remotes and a stub `ya`.
+Use the same plugin lists for installation and updates. Only fast-forward clean Zsh and tmux clones on the original default branch with the expected origin. Update installed Yazi packages, including the selected Catppuccin flavor, by ID with `ya pkg upgrade`. Honor `YAZI_CONFIG_HOME` and skip symlinks. Avoid `--discard` and bulk upgrades. Continue after individual failures and return a nonzero status so the scheduler retries. Run `sh tests/plugins.sh` to test with local Git remotes and a stub `ya`.
 
 ## First run and shortcuts
 
@@ -53,7 +63,7 @@ In Zsh, `s` picks a session, `y` opens Yazi and `lg` opens LazyGit. In tmux, pre
 
 ## Verification
 
-Run `./test.sh` from the repo root. It uses a temporary home for both platforms and covers conflict handling, repeated installs, backup restoration and files replaced after installation. Zsh is required. Install Lua and tmux to exercise their config checks.
+Run `./test.sh` from the repo root. It uses a temporary home for both platforms and covers conflict handling, repeated installs, backup restoration and files replaced after installation. The tests need Zsh, Starship, `curl` with parallel transfers, `tar`, `unzip` and access to GitHub. Install Lua and tmux to exercise their config checks.
 
 [CI](.github/workflows/check.yml) runs the tests on macOS and Ubuntu. To reproduce the Ubuntu lint step, run
 
